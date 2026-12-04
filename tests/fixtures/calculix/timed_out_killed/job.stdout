@@ -1,0 +1,601 @@
+
+************************************************************
+
+CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sat Jul 29 10:52:01 CEST 2023
+ Decascading the MPC's
+
+ Determining the structure of the matrix:
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 1586
+ number of nonzero lower triangular matrix elements
+ 26343
+
+ increment 1 attempt 1 
+ increment size= 1.000000e+00
+ sum of previous increments=0.000000e+00
+ actual step time=1.000000e+00
+ actual total time=1.000000e+00
+
+ iteration 1
+
+ Number of contact spring elements=2
+
+ Determining the structure of the matrix:
+
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 1586
+ number of nonzero lower triangular matrix elements
+ 26355
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+
+Cholesky preconditioning
+
+alpha=0.000000
+Solving the system of equations using the iterative solver
+
+iteration= 0, error= 0.000000e+00, limit=5.499579e+00
+iteration= 1, error= 1.920954e+02, limit=5.499579e+00
+iteration= 2, error= 1.933943e+01, limit=5.499579e+00
+iteration= 3, error= 3.101334e+00, limit=5.499579e+00
+error condition (0=good, 1=bad) = 0
+# of iterations = 3
+ Using up to 1 cpu(s) for the stress calculation.
+
+ average force= 32.025258
+ time avg. forc= 32.025258
+ largest residual force= 3160.617194 in node 11367 and dof 3
+ largest increment of disp= 1.300050e+01
+ largest correction to disp= 1.300050e+01 in node 11004 and dof 2
+
+ no convergence
+
+ iteration 2
+
+ Number of contact spring elements=37
+
+ Determining the structure of the matrix:
+
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 1586
+ number of nonzero lower triangular matrix elements
+ 26927
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+
+Cholesky preconditioning
+
+alpha=0.000000
+alpha=0.010000
+alpha=0.020000
+alpha=0.040000
+alpha=0.080000
+alpha=0.160000
+alpha=0.320000
+alpha=0.640000
+alpha=1.280000
+alpha=2.560000
+Solving the system of equations using the iterative solver
+
+iteration= 0, error= 0.000000e+00, limit=2.655266e-03
+iteration= 1, error= 1.195506e+01, limit=2.655266e-03
+iteration= 2, error= 1.720749e+01, limit=2.655266e-03
+iteration= 3, error= 2.413752e+01, limit=2.655266e-03
+iteration= 4, error= 3.235147e+01, limit=2.655266e-03
+iteration= 5, error= 2.415937e+01, limit=2.655266e-03
+iteration= 6, error= 1.059865e+02, limit=2.655266e-03
+iteration= 7, error= 2.507308e+01, limit=2.655266e-03
+iteration= 8, error= 8.932103e+01, limit=2.655266e-03
+iteration= 9, error= 2.123419e+01, limit=2.655266e-03
+iteration= 10, error= 2.696214e+01, limit=2.655266e-03
+iteration= 11, error= 5.155124e+01, limit=2.655266e-03
+iteration= 12, error= 2.617608e+01, limit=2.655266e-03
+iteration= 13, error= 1.229558e+01, limit=2.655266e-03
+iteration= 14, error= 1.379180e+01, limit=2.655266e-03
+iteration= 15, error= 1.187551e+02, limit=2.655266e-03
+iteration= 16, error= 1.079178e+01, limit=2.655266e-03
+iteration= 17, error= 1.691266e+01, limit=2.655266e-03
+iteration= 18, error= 2.517458e+01, limit=2.655266e-03
+iteration= 19, error= 2.405219e+01, limit=2.655266e-03
+iteration= 20, error= 9.088505e+00, limit=2.655266e-03
+iteration= 21, error= 1.105457e+01, limit=2.655266e-03
+iteration= 22, error= 9.185952e+01, limit=2.655266e-03
+iteration= 23, error= 8.355951e+00, limit=2.655266e-03
+iteration= 24, error= 5.356103e+00, limit=2.655266e-03
+iteration= 25, error= 1.117745e+01, limit=2.655266e-03
+iteration= 26, error= 3.645031e+01, limit=2.655266e-03
+iteration= 27, error= 8.748394e+00, limit=2.655266e-03
+iteration= 28, error= 1.204164e+01, limit=2.655266e-03
+iteration= 29, error= 1.265417e+01, limit=2.655266e-03
+iteration= 30, error= 1.481125e+01, limit=2.655266e-03
+iteration= 31, error= 1.099895e+01, limit=2.655266e-03
+iteration= 32, error= 2.240684e+01, limit=2.655266e-03
+iteration= 33, error= 2.638616e+02, limit=2.655266e-03
+iteration= 34, error= 8.678832e+00, limit=2.655266e-03
+iteration= 35, error= 5.326699e+00, limit=2.655266e-03
+iteration= 36, error= 9.151618e+00, limit=2.655266e-03
+iteration= 37, error= 6.762354e+00, limit=2.655266e-03
+iteration= 38, error= 3.108794e+01, limit=2.655266e-03
+iteration= 39, error= 2.091423e+01, limit=2.655266e-03
+iteration= 40, error= 5.284411e+01, limit=2.655266e-03
+iteration= 41, error= 7.218953e+00, limit=2.655266e-03
+iteration= 42, error= 4.784155e+00, limit=2.655266e-03
+iteration= 43, error= 4.965495e+00, limit=2.655266e-03
+iteration= 44, error= 4.765156e+00, limit=2.655266e-03
+iteration= 45, error= 4.981659e+00, limit=2.655266e-03
+iteration= 46, error= 6.371936e+00, limit=2.655266e-03
+iteration= 47, error= 1.563096e+01, limit=2.655266e-03
+iteration= 48, error= 1.481273e+01, limit=2.655266e-03
+iteration= 49, error= 5.400962e+00, limit=2.655266e-03
+iteration= 50, error= 3.642198e+00, limit=2.655266e-03
+iteration= 51, error= 1.093440e+01, limit=2.655266e-03
+iteration= 52, error= 5.947967e+00, limit=2.655266e-03
+iteration= 53, error= 2.457256e+01, limit=2.655266e-03
+iteration= 54, error= 4.856857e+00, limit=2.655266e-03
+iteration= 55, error= 5.231857e+01, limit=2.655266e-03
+iteration= 56, error= 9.031298e+00, limit=2.655266e-03
+iteration= 57, error= 1.871161e+01, limit=2.655266e-03
+iteration= 58, error= 2.806678e+00, limit=2.655266e-03
+iteration= 59, error= 2.616934e+00, limit=2.655266e-03
+iteration= 60, error= 2.043164e+00, limit=2.655266e-03
+iteration= 61, error= 3.560967e+00, limit=2.655266e-03
+iteration= 62, error= 3.325068e+00, limit=2.655266e-03
+iteration= 63, error= 1.262399e+01, limit=2.655266e-03
+iteration= 64, error= 9.389224e+00, limit=2.655266e-03
+iteration= 65, error= 1.877940e+01, limit=2.655266e-03
+iteration= 66, error= 2.373158e+00, limit=2.655266e-03
+iteration= 67, error= 2.051631e+00, limit=2.655266e-03
+iteration= 68, error= 1.794736e+00, limit=2.655266e-03
+iteration= 69, error= 3.366894e+00, limit=2.655266e-03
+iteration= 70, error= 2.177667e+01, limit=2.655266e-03
+iteration= 71, error= 7.773778e+01, limit=2.655266e-03
+iteration= 72, error= 9.936498e+00, limit=2.655266e-03
+iteration= 73, error= 2.001256e+01, limit=2.655266e-03
+iteration= 74, error= 6.685633e+00, limit=2.655266e-03
+iteration= 75, error= 4.684934e+00, limit=2.655266e-03
+iteration= 76, error= 5.437936e+00, limit=2.655266e-03
+iteration= 77, error= 4.024404e+00, limit=2.655266e-03
+iteration= 78, error= 4.015036e+00, limit=2.655266e-03
+iteration= 79, error= 1.221081e+01, limit=2.655266e-03
+iteration= 80, error= 2.635241e+00, limit=2.655266e-03
+iteration= 81, error= 9.089699e+00, limit=2.655266e-03
+iteration= 82, error= 6.184011e+00, limit=2.655266e-03
+iteration= 83, error= 5.992987e+00, limit=2.655266e-03
+iteration= 84, error= 1.407102e+01, limit=2.655266e-03
+iteration= 85, error= 2.605918e+00, limit=2.655266e-03
+iteration= 86, error= 1.861862e+00, limit=2.655266e-03
+iteration= 87, error= 2.699362e+00, limit=2.655266e-03
+iteration= 88, error= 1.317663e+00, limit=2.655266e-03
+iteration= 89, error= 1.189030e+00, limit=2.655266e-03
+iteration= 90, error= 3.798410e+00, limit=2.655266e-03
+iteration= 91, error= 4.982680e+00, limit=2.655266e-03
+iteration= 92, error= 2.809760e+00, limit=2.655266e-03
+iteration= 93, error= 3.438607e+00, limit=2.655266e-03
+iteration= 94, error= 1.042509e+00, limit=2.655266e-03
+iteration= 95, error= 1.523211e+00, limit=2.655266e-03
+iteration= 96, error= 9.742378e+01, limit=2.655266e-03
+iteration= 97, error= 6.774664e+00, limit=2.655266e-03
+iteration= 98, error= 5.117472e+00, limit=2.655266e-03
+iteration= 99, error= 8.840312e+00, limit=2.655266e-03
+iteration= 100, error= 3.956623e+00, limit=2.655266e-03
+iteration= 101, error= 4.555469e+00, limit=2.655266e-03
+iteration= 102, error= 8.170471e+00, limit=2.655266e-03
+iteration= 103, error= 2.076457e+01, limit=2.655266e-03
+iteration= 104, error= 2.071669e+00, limit=2.655266e-03
+iteration= 105, error= 2.311474e+00, limit=2.655266e-03
+iteration= 106, error= 1.104908e+00, limit=2.655266e-03
+iteration= 107, error= 1.317701e+00, limit=2.655266e-03
+iteration= 108, error= 1.432154e+00, limit=2.655266e-03
+iteration= 109, error= 2.563857e+00, limit=2.655266e-03
+iteration= 110, error= 1.908909e+01, limit=2.655266e-03
+iteration= 111, error= 2.966534e+00, limit=2.655266e-03
+iteration= 112, error= 1.130236e+02, limit=2.655266e-03
+iteration= 113, error= 1.729702e+00, limit=2.655266e-03
+iteration= 114, error= 1.325682e+00, limit=2.655266e-03
+iteration= 115, error= 1.821357e+00, limit=2.655266e-03
+iteration= 116, error= 4.049232e+00, limit=2.655266e-03
+iteration= 117, error= 4.231810e+01, limit=2.655266e-03
+iteration= 118, error= 7.930201e+00, limit=2.655266e-03
+iteration= 119, error= 1.290904e+01, limit=2.655266e-03
+iteration= 120, error= 9.781627e+00, limit=2.655266e-03
+iteration= 121, error= 4.133194e+00, limit=2.655266e-03
+iteration= 122, error= 1.567713e+01, limit=2.655266e-03
+iteration= 123, error= 4.035304e+00, limit=2.655266e-03
+iteration= 124, error= 2.877730e+01, limit=2.655266e-03
+iteration= 125, error= 9.461285e+00, limit=2.655266e-03
+iteration= 126, error= 6.831444e+00, limit=2.655266e-03
+iteration= 127, error= 5.360523e+00, limit=2.655266e-03
+iteration= 128, error= 5.325283e+00, limit=2.655266e-03
+iteration= 129, error= 4.010660e+01, limit=2.655266e-03
+iteration= 130, error= 3.047525e+00, limit=2.655266e-03
+iteration= 131, error= 1.696914e+00, limit=2.655266e-03
+iteration= 132, error= 1.611386e+00, limit=2.655266e-03
+iteration= 133, error= 1.132144e+00, limit=2.655266e-03
+iteration= 134, error= 1.450020e+00, limit=2.655266e-03
+iteration= 135, error= 3.751642e+00, limit=2.655266e-03
+iteration= 136, error= 1.717194e+00, limit=2.655266e-03
+iteration= 137, error= 3.585575e+00, limit=2.655266e-03
+iteration= 138, error= 9.605640e+01, limit=2.655266e-03
+iteration= 139, error= 4.722543e+00, limit=2.655266e-03
+iteration= 140, error= 2.256628e+00, limit=2.655266e-03
+iteration= 141, error= 5.951388e+00, limit=2.655266e-03
+iteration= 142, error= 7.664639e+00, limit=2.655266e-03
+iteration= 143, error= 4.996476e+00, limit=2.655266e-03
+iteration= 144, error= 1.905475e+01, limit=2.655266e-03
+iteration= 145, error= 3.651579e+00, limit=2.655266e-03
+iteration= 146, error= 4.338009e+00, limit=2.655266e-03
+iteration= 147, error= 2.461974e+00, limit=2.655266e-03
+iteration= 148, error= 5.669365e+00, limit=2.655266e-03
+iteration= 149, error= 5.999468e+00, limit=2.655266e-03
+iteration= 150, error= 2.636072e+02, limit=2.655266e-03
+iteration= 151, error= 1.272480e+01, limit=2.655266e-03
+iteration= 152, error= 2.409834e+00, limit=2.655266e-03
+iteration= 153, error= 1.464830e+00, limit=2.655266e-03
+iteration= 154, error= 1.398659e+00, limit=2.655266e-03
+iteration= 155, error= 1.440285e+00, limit=2.655266e-03
+iteration= 156, error= 1.683638e+00, limit=2.655266e-03
+iteration= 157, error= 1.592267e+01, limit=2.655266e-03
+iteration= 158, error= 7.341318e+00, limit=2.655266e-03
+iteration= 159, error= 1.288260e+01, limit=2.655266e-03
+iteration= 160, error= 5.095874e+00, limit=2.655266e-03
+iteration= 161, error= 4.499204e+00, limit=2.655266e-03
+iteration= 162, error= 7.514716e+00, limit=2.655266e-03
+iteration= 163, error= 2.034829e+02, limit=2.655266e-03
+iteration= 164, error= 2.061834e+02, limit=2.655266e-03
+iteration= 165, error= 2.090255e+01, limit=2.655266e-03
+iteration= 166, error= 1.167724e+01, limit=2.655266e-03
+iteration= 167, error= 5.254358e+00, limit=2.655266e-03
+iteration= 168, error= 2.564552e+01, limit=2.655266e-03
+iteration= 169, error= 5.522031e+00, limit=2.655266e-03
+iteration= 170, error= 1.311084e+01, limit=2.655266e-03
+iteration= 171, error= 2.415119e+01, limit=2.655266e-03
+iteration= 172, error= 1.145093e+01, limit=2.655266e-03
+iteration= 173, error= 3.764511e+00, limit=2.655266e-03
+iteration= 174, error= 2.718162e+00, limit=2.655266e-03
+iteration= 175, error= 1.543041e+01, limit=2.655266e-03
+iteration= 176, error= 4.086252e+00, limit=2.655266e-03
+iteration= 177, error= 3.908202e+00, limit=2.655266e-03
+iteration= 178, error= 8.542840e+01, limit=2.655266e-03
+iteration= 179, error= 8.428379e+00, limit=2.655266e-03
+iteration= 180, error= 2.498530e+01, limit=2.655266e-03
+iteration= 181, error= 1.768643e+01, limit=2.655266e-03
+iteration= 182, error= 3.192691e+02, limit=2.655266e-03
+iteration= 183, error= 7.483577e+00, limit=2.655266e-03
+iteration= 184, error= 3.464838e+00, limit=2.655266e-03
+iteration= 185, error= 1.021060e+03, limit=2.655266e-03
+iteration= 186, error= 5.799570e+00, limit=2.655266e-03
+iteration= 187, error= 3.799432e+00, limit=2.655266e-03
+iteration= 188, error= 1.524345e+00, limit=2.655266e-03
+iteration= 189, error= 1.230381e+00, limit=2.655266e-03
+iteration= 190, error= 1.470876e+00, limit=2.655266e-03
+iteration= 191, error= 1.512120e+01, limit=2.655266e-03
+iteration= 192, error= 4.960912e+00, limit=2.655266e-03
+iteration= 193, error= 2.229384e+00, limit=2.655266e-03
+iteration= 194, error= 2.071106e+00, limit=2.655266e-03
+iteration= 195, error= 1.637477e+00, limit=2.655266e-03
+iteration= 196, error= 2.048335e+00, limit=2.655266e-03
+iteration= 197, error= 2.915507e+00, limit=2.655266e-03
+iteration= 198, error= 8.107494e+00, limit=2.655266e-03
+iteration= 199, error= 1.302070e+01, limit=2.655266e-03
+iteration= 200, error= 1.906928e+01, limit=2.655266e-03
+iteration= 201, error= 1.191729e+02, limit=2.655266e-03
+iteration= 202, error= 1.070467e+01, limit=2.655266e-03
+iteration= 203, error= 3.254715e+01, limit=2.655266e-03
+iteration= 204, error= 4.553526e+00, limit=2.655266e-03
+iteration= 205, error= 2.952408e+01, limit=2.655266e-03
+iteration= 206, error= 1.395076e+01, limit=2.655266e-03
+[... convergelab fixture: 4145159 lines removed ...]
+iteration= 4112636, error= 7.712743e+06, limit=3.494932e+02
+iteration= 4112637, error= 1.337314e+07, limit=3.494932e+02
+iteration= 4112638, error= 6.469582e+06, limit=3.494932e+02
+iteration= 4112639, error= 1.686507e+07, limit=3.494932e+02
+iteration= 4112640, error= 8.920089e+06, limit=3.494932e+02
+iteration= 4112641, error= 1.680497e+07, limit=3.494932e+02
+iteration= 4112642, error= 2.206760e+07, limit=3.494932e+02
+iteration= 4112643, error= 1.332562e+07, limit=3.494932e+02
+iteration= 4112644, error= 3.744844e+07, limit=3.494932e+02
+iteration= 4112645, error= 9.806030e+06, limit=3.494932e+02
+iteration= 4112646, error= 2.357555e+07, limit=3.494932e+02
+iteration= 4112647, error= 7.828321e+06, limit=3.494932e+02
+iteration= 4112648, error= 1.410696e+07, limit=3.494932e+02
+iteration= 4112649, error= 6.523952e+06, limit=3.494932e+02
+iteration= 4112650, error= 1.357948e+07, limit=3.494932e+02
+iteration= 4112651, error= 6.604520e+06, limit=3.494932e+02
+iteration= 4112652, error= 2.326229e+07, limit=3.494932e+02
+iteration= 4112653, error= 6.764484e+06, limit=3.494932e+02
+iteration= 4112654, error= 1.246813e+08, limit=3.494932e+02
+iteration= 4112655, error= 5.927238e+06, limit=3.494932e+02
+iteration= 4112656, error= 6.508795e+07, limit=3.494932e+02
+iteration= 4112657, error= 4.679897e+06, limit=3.494932e+02
+iteration= 4112658, error= 5.761191e+07, limit=3.494932e+02
+iteration= 4112659, error= 4.488040e+06, limit=3.494932e+02
+iteration= 4112660, error= 1.832714e+08, limit=3.494932e+02
+iteration= 4112661, error= 6.309721e+06, limit=3.494932e+02
+iteration= 4112662, error= 2.359611e+08, limit=3.494932e+02
+iteration= 4112663, error= 9.625651e+06, limit=3.494932e+02
+iteration= 4112664, error= 4.289390e+07, limit=3.494932e+02
+iteration= 4112665, error= 1.184821e+07, limit=3.494932e+02
+iteration= 4112666, error= 1.710973e+07, limit=3.494932e+02
+iteration= 4112667, error= 1.038351e+07, limit=3.494932e+02
+iteration= 4112668, error= 9.408651e+06, limit=3.494932e+02
+iteration= 4112669, error= 7.816345e+06, limit=3.494932e+02
+iteration= 4112670, error= 6.718515e+06, limit=3.494932e+02
+iteration= 4112671, error= 7.178312e+06, limit=3.494932e+02
+iteration= 4112672, error= 6.479458e+06, limit=3.494932e+02
+iteration= 4112673, error= 7.887741e+06, limit=3.494932e+02
+iteration= 4112674, error= 9.002017e+06, limit=3.494932e+02
+iteration= 4112675, error= 9.947770e+06, limit=3.494932e+02
+iteration= 4112676, error= 1.095834e+07, limit=3.494932e+02
+iteration= 4112677, error= 1.331153e+07, limit=3.494932e+02
+iteration= 4112678, error= 1.010613e+07, limit=3.494932e+02
+iteration= 4112679, error= 1.707698e+07, limit=3.494932e+02
+iteration= 4112680, error= 7.804098e+06, limit=3.494932e+02
+iteration= 4112681, error= 1.713303e+07, limit=3.494932e+02
+iteration= 4112682, error= 7.407736e+06, limit=3.494932e+02
+iteration= 4112683, error= 1.544874e+07, limit=3.494932e+02
+iteration= 4112684, error= 9.188179e+06, limit=3.494932e+02
+iteration= 4112685, error= 1.606445e+07, limit=3.494932e+02
+iteration= 4112686, error= 1.127162e+07, limit=3.494932e+02
+iteration= 4112687, error= 2.162631e+07, limit=3.494932e+02
+iteration= 4112688, error= 1.219048e+07, limit=3.494932e+02
+iteration= 4112689, error= 8.394270e+07, limit=3.494932e+02
+iteration= 4112690, error= 1.090127e+07, limit=3.494932e+02
+iteration= 4112691, error= 5.482294e+07, limit=3.494932e+02
+iteration= 4112692, error= 9.478871e+06, limit=3.494932e+02
+iteration= 4112693, error= 5.325922e+07, limit=3.494932e+02
+iteration= 4112694, error= 8.627997e+06, limit=3.494932e+02
+iteration= 4112695, error= 4.834620e+07, limit=3.494932e+02
+iteration= 4112696, error= 8.434282e+06, limit=3.494932e+02
+iteration= 4112697, error= 1.564389e+07, limit=3.494932e+02
+iteration= 4112698, error= 8.600260e+06, limit=3.494932e+02
+iteration= 4112699, error= 1.672667e+07, limit=3.494932e+02
+iteration= 4112700, error= 9.630360e+06, limit=3.494932e+02
+iteration= 4112701, error= 2.853808e+07, limit=3.494932e+02
+iteration= 4112702, error= 1.056049e+07, limit=3.494932e+02
+iteration= 4112703, error= 5.910958e+08, limit=3.494932e+02
+iteration= 4112704, error= 1.007474e+07, limit=3.494932e+02
+iteration= 4112705, error= 4.091290e+07, limit=3.494932e+02
+iteration= 4112706, error= 7.811194e+06, limit=3.494932e+02
+iteration= 4112707, error= 3.626132e+07, limit=3.494932e+02
+iteration= 4112708, error= 8.262193e+06, limit=3.494932e+02
+iteration= 4112709, error= 5.003977e+07, limit=3.494932e+02
+iteration= 4112710, error= 9.031822e+06, limit=3.494932e+02
+iteration= 4112711, error= 4.855168e+07, limit=3.494932e+02
+iteration= 4112712, error= 9.284591e+06, limit=3.494932e+02
+iteration= 4112713, error= 2.635687e+07, limit=3.494932e+02
+iteration= 4112714, error= 1.111820e+07, limit=3.494932e+02
+iteration= 4112715, error= 1.541527e+07, limit=3.494932e+02
+iteration= 4112716, error= 9.613141e+06, limit=3.494932e+02
+iteration= 4112717, error= 1.059146e+07, limit=3.494932e+02
+iteration= 4112718, error= 7.309812e+06, limit=3.494932e+02
+iteration= 4112719, error= 9.177532e+06, limit=3.494932e+02
+iteration= 4112720, error= 7.579964e+06, limit=3.494932e+02
+iteration= 4112721, error= 1.005713e+07, limit=3.494932e+02
+iteration= 4112722, error= 9.274263e+06, limit=3.494932e+02
+iteration= 4112723, error= 1.367620e+07, limit=3.494932e+02
+iteration= 4112724, error= 1.398148e+07, limit=3.494932e+02
+iteration= 4112725, error= 1.392914e+07, limit=3.494932e+02
+iteration= 4112726, error= 2.199488e+07, limit=3.494932e+02
+iteration= 4112727, error= 9.978681e+06, limit=3.494932e+02
+iteration= 4112728, error= 3.058131e+07, limit=3.494932e+02
+iteration= 4112729, error= 8.743408e+06, limit=3.494932e+02
+iteration= 4112730, error= 2.424216e+07, limit=3.494932e+02
+iteration= 4112731, error= 7.502815e+06, limit=3.494932e+02
+iteration= 4112732, error= 1.813368e+07, limit=3.494932e+02
+iteration= 4112733, error= 6.425205e+06, limit=3.494932e+02
+iteration= 4112734, error= 1.756370e+07, limit=3.494932e+02
+iteration= 4112735, error= 8.169348e+06, limit=3.494932e+02
+iteration= 4112736, error= 2.719550e+07, limit=3.494932e+02
+iteration= 4112737, error= 8.622334e+06, limit=3.494932e+02
+iteration= 4112738, error= 4.211045e+08, limit=3.494932e+02
+iteration= 4112739, error= 8.025874e+06, limit=3.494932e+02
+iteration= 4112740, error= 4.732459e+07, limit=3.494932e+02
+iteration= 4112741, error= 7.367598e+06, limit=3.494932e+02
+iteration= 4112742, error= 1.123308e+08, limit=3.494932e+02
+iteration= 4112743, error= 7.362713e+06, limit=3.494932e+02
+iteration= 4112744, error= 3.380853e+07, limit=3.494932e+02
+iteration= 4112745, error= 7.664021e+06, limit=3.494932e+02
+iteration= 4112746, error= 1.823306e+07, limit=3.494932e+02
+iteration= 4112747, error= 8.723429e+06, limit=3.494932e+02
+iteration= 4112748, error= 4.124831e+07, limit=3.494932e+02
+iteration= 4112749, error= 1.004481e+07, limit=3.494932e+02
+iteration= 4112750, error= 5.353123e+07, limit=3.494932e+02
+iteration= 4112751, error= 1.042978e+07, limit=3.494932e+02
+iteration= 4112752, error= 1.794683e+07, limit=3.494932e+02
+iteration= 4112753, error= 8.833656e+06, limit=3.494932e+02
+iteration= 4112754, error= 1.439480e+07, limit=3.494932e+02
+iteration= 4112755, error= 7.070629e+06, limit=3.494932e+02
+iteration= 4112756, error= 1.542178e+07, limit=3.494932e+02
+iteration= 4112757, error= 5.652940e+06, limit=3.494932e+02
+iteration= 4112758, error= 2.034469e+07, limit=3.494932e+02
+iteration= 4112759, error= 4.813008e+06, limit=3.494932e+02
+iteration= 4112760, error= 2.285508e+07, limit=3.494932e+02
+iteration= 4112761, error= 5.584587e+06, limit=3.494932e+02
+iteration= 4112762, error= 1.567318e+07, limit=3.494932e+02
+iteration= 4112763, error= 5.091038e+06, limit=3.494932e+02
+iteration= 4112764, error= 1.043828e+07, limit=3.494932e+02
+iteration= 4112765, error= 4.866010e+06, limit=3.494932e+02
+iteration= 4112766, error= 8.047319e+06, limit=3.494932e+02
+iteration= 4112767, error= 4.559105e+06, limit=3.494932e+02
+iteration= 4112768, error= 7.686339e+06, limit=3.494932e+02
+iteration= 4112769, error= 5.601811e+06, limit=3.494932e+02
+iteration= 4112770, error= 9.307437e+06, limit=3.494932e+02
+iteration= 4112771, error= 8.732453e+06, limit=3.494932e+02
+iteration= 4112772, error= 1.200557e+07, limit=3.494932e+02
+iteration= 4112773, error= 1.600079e+07, limit=3.494932e+02
+iteration= 4112774, error= 1.100408e+07, limit=3.494932e+02
+iteration= 4112775, error= 3.418469e+07, limit=3.494932e+02
+iteration= 4112776, error= 7.575021e+06, limit=3.494932e+02
+iteration= 4112777, error= 4.660186e+07, limit=3.494932e+02
+iteration= 4112778, error= 4.680861e+06, limit=3.494932e+02
+iteration= 4112779, error= 2.440520e+07, limit=3.494932e+02
+iteration= 4112780, error= 3.701061e+06, limit=3.494932e+02
+iteration= 4112781, error= 1.519462e+07, limit=3.494932e+02
+iteration= 4112782, error= 3.690710e+06, limit=3.494932e+02
+iteration= 4112783, error= 1.478813e+07, limit=3.494932e+02
+iteration= 4112784, error= 5.163417e+06, limit=3.494932e+02
+iteration= 4112785, error= 2.165501e+07, limit=3.494932e+02
+iteration= 4112786, error= 6.061044e+06, limit=3.494932e+02
+iteration= 4112787, error= 7.229634e+07, limit=3.494932e+02
+iteration= 4112788, error= 6.126311e+06, limit=3.494932e+02
+iteration= 4112789, error= 8.217886e+07, limit=3.494932e+02
+iteration= 4112790, error= 6.260032e+06, limit=3.494932e+02
+iteration= 4112791, error= 9.285135e+07, limit=3.494932e+02
+iteration= 4112792, error= 7.292712e+06, limit=3.494932e+02
+iteration= 4112793, error= 1.154076e+08, limit=3.494932e+02
+iteration= 4112794, error= 8.784826e+06, limit=3.494932e+02
+iteration= 4112795, error= 6.495256e+07, limit=3.494932e+02
+iteration= 4112796, error= 1.103286e+07, limit=3.494932e+02
+iteration= 4112797, error= 1.951745e+08, limit=3.494932e+02
+iteration= 4112798, error= 1.270660e+07, limit=3.494932e+02
+iteration= 4112799, error= 1.600150e+07, limit=3.494932e+02
+iteration= 4112800, error= 1.222645e+07, limit=3.494932e+02
+iteration= 4112801, error= 9.076991e+06, limit=3.494932e+02
+iteration= 4112802, error= 1.024561e+07, limit=3.494932e+02
+iteration= 4112803, error= 1.059780e+07, limit=3.494932e+02
+iteration= 4112804, error= 9.054764e+06, limit=3.494932e+02
+iteration= 4112805, error= 1.390326e+07, limit=3.494932e+02
+iteration= 4112806, error= 8.273863e+06, limit=3.494932e+02
+iteration= 4112807, error= 2.226766e+07, limit=3.494932e+02
+iteration= 4112808, error= 8.224622e+06, limit=3.494932e+02
+iteration= 4112809, error= 3.278416e+07, limit=3.494932e+02
+iteration= 4112810, error= 8.424964e+06, limit=3.494932e+02
+iteration= 4112811, error= 2.322189e+07, limit=3.494932e+02
+iteration= 4112812, error= 9.287371e+06, limit=3.494932e+02
+iteration= 4112813, error= 1.527172e+07, limit=3.494932e+02
+iteration= 4112814, error= 8.654637e+06, limit=3.494932e+02
+iteration= 4112815, error= 1.217054e+07, limit=3.494932e+02
+iteration= 4112816, error= 7.006139e+06, limit=3.494932e+02
+iteration= 4112817, error= 1.148271e+07, limit=3.494932e+02
+iteration= 4112818, error= 5.482903e+06, limit=3.494932e+02
+iteration= 4112819, error= 1.255635e+07, limit=3.494932e+02
+iteration= 4112820, error= 7.416456e+06, limit=3.494932e+02
+iteration= 4112821, error= 1.335595e+07, limit=3.494932e+02
+iteration= 4112822, error= 1.457103e+07, limit=3.494932e+02
+iteration= 4112823, error= 1.114428e+07, limit=3.494932e+02
+iteration= 4112824, error= 2.992764e+07, limit=3.494932e+02
+iteration= 4112825, error= 8.165332e+06, limit=3.494932e+02
+iteration= 4112826, error= 2.529804e+07, limit=3.494932e+02
+iteration= 4112827, error= 5.933651e+06, limit=3.494932e+02
+iteration= 4112828, error= 1.373357e+07, limit=3.494932e+02
+iteration= 4112829, error= 4.592797e+06, limit=3.494932e+02
+iteration= 4112830, error= 1.030801e+07, limit=3.494932e+02
+iteration= 4112831, error= 4.174255e+06, limit=3.494932e+02
+iteration= 4112832, error= 1.199866e+07, limit=3.494932e+02
+iteration= 4112833, error= 4.890143e+06, limit=3.494932e+02
+iteration= 4112834, error= 1.990868e+07, limit=3.494932e+02
+iteration= 4112835, error= 6.058940e+06, limit=3.494932e+02
+iteration= 4112836, error= 7.277050e+07, limit=3.494932e+02
+iteration= 4112837, error= 5.315820e+06, limit=3.494932e+02
+iteration= 4112838, error= 7.260803e+07, limit=3.494932e+02
+iteration= 4112839, error= 4.247561e+06, limit=3.494932e+02
+iteration= 4112840, error= 4.657587e+07, limit=3.494932e+02
+iteration= 4112841, error= 4.394580e+06, limit=3.494932e+02
+iteration= 4112842, error= 7.567281e+07, limit=3.494932e+02
+iteration= 4112843, error= 5.811350e+06, limit=3.494932e+02
+iteration= 4112844, error= 5.971609e+07, limit=3.494932e+02
+iteration= 4112845, error= 7.837734e+06, limit=3.494932e+02
+iteration= 4112846, error= 1.945172e+07, limit=3.494932e+02
+iteration= 4112847, error= 8.865355e+06, limit=3.494932e+02
+iteration= 4112848, error= 8.302647e+06, limit=3.494932e+02
+iteration= 4112849, error= 8.005899e+06, limit=3.494932e+02
+iteration= 4112850, error= 5.044060e+06, limit=3.494932e+02
+iteration= 4112851, error= 7.209578e+06, limit=3.494932e+02
+iteration= 4112852, error= 5.754752e+06, limit=3.494932e+02
+iteration= 4112853, error= 7.249892e+06, limit=3.494932e+02
+iteration= 4112854, error= 8.829219e+06, limit=3.494932e+02
+iteration= 4112855, error= 7.940619e+06, limit=3.494932e+02
+iteration= 4112856, error= 1.394336e+07, limit=3.494932e+02
+iteration= 4112857, error= 9.352239e+06, limit=3.494932e+02
+iteration= 4112858, error= 1.546175e+07, limit=3.494932e+02
+iteration= 4112859, error= 1.161223e+07, limit=3.494932e+02
+iteration= 4112860, error= 1.105530e+07, limit=3.494932e+02
+iteration= 4112861, error= 1.365584e+07, limit=3.494932e+02
+iteration= 4112862, error= 8.967397e+06, limit=3.494932e+02
+iteration= 4112863, error= 1.235691e+07, limit=3.494932e+02
+iteration= 4112864, error= 8.476628e+06, limit=3.494932e+02
+iteration= 4112865, error= 9.787536e+06, limit=3.494932e+02
+iteration= 4112866, error= 8.846486e+06, limit=3.494932e+02
+iteration= 4112867, error= 8.142739e+06, limit=3.494932e+02
+iteration= 4112868, error= 9.810890e+06, limit=3.494932e+02
+iteration= 4112869, error= 7.561604e+06, limit=3.494932e+02
+iteration= 4112870, error= 1.028939e+07, limit=3.494932e+02
+iteration= 4112871, error= 1.300987e+07, limit=3.494932e+02
+iteration= 4112872, error= 9.142815e+06, limit=3.494932e+02
+iteration= 4112873, error= 2.646292e+07, limit=3.494932e+02
+iteration= 4112874, error= 7.455739e+06, limit=3.494932e+02
+iteration= 4112875, error= 2.064718e+07, limit=3.494932e+02
+iteration= 4112876, error= 6.284330e+06, limit=3.494932e+02
+iteration= 4112877, error= 1.103871e+07, limit=3.494932e+02
+iteration= 4112878, error= 5.580911e+06, limit=3.494932e+02
+iteration= 4112879, error= 9.058092e+06, limit=3.494932e+02
+iteration= 4112880, error= 5.756300e+06, limit=3.494932e+02
+iteration= 4112881, error= 1.281504e+07, limit=3.494932e+02
+iteration= 4112882, error= 6.858158e+06, limit=3.494932e+02
+iteration= 4112883, error= 3.087784e+07, limit=3.494932e+02
+iteration= 4112884, error= 7.956234e+06, limit=3.494932e+02
+iteration= 4112885, error= 1.401930e+08, limit=3.494932e+02
+iteration= 4112886, error= 6.904827e+06, limit=3.494932e+02
+iteration= 4112887, error= 3.176352e+07, limit=3.494932e+02
+iteration= 4112888, error= 4.850540e+06, limit=3.494932e+02
+iteration= 4112889, error= 2.964036e+07, limit=3.494932e+02
+iteration= 4112890, error= 3.043629e+06, limit=3.494932e+02
+iteration= 4112891, error= 5.275356e+07, limit=3.494932e+02
+iteration= 4112892, error= 3.566667e+06, limit=3.494932e+02
+iteration= 4112893, error= 7.486839e+07, limit=3.494932e+02
+iteration= 4112894, error= 5.716775e+06, limit=3.494932e+02
+iteration= 4112895, error= 2.862851e+07, limit=3.494932e+02
+iteration= 4112896, error= 7.456018e+06, limit=3.494932e+02
+iteration= 4112897, error= 1.310540e+07, limit=3.494932e+02
+iteration= 4112898, error= 7.310934e+06, limit=3.494932e+02
+iteration= 4112899, error= 8.065557e+06, limit=3.494932e+02
+iteration= 4112900, error= 7.203357e+06, limit=3.494932e+02
+iteration= 4112901, error= 7.163452e+06, limit=3.494932e+02
+iteration= 4112902, error= 8.185472e+06, limit=3.494932e+02
+iteration= 4112903, error= 9.101444e+06, limit=3.494932e+02
+iteration= 4112904, error= 1.098513e+07, limit=3.494932e+02
+iteration= 4112905, error= 1.212609e+07, limit=3.494932e+02
+iteration= 4112906, error= 1.597756e+07, limit=3.494932e+02
+iteration= 4112907, error= 9.270746e+06, limit=3.494932e+02
+iteration= 4112908, error= 2.439694e+07, limit=3.494932e+02
+iteration= 4112909, error= 5.817422e+06, limit=3.494932e+02
+iteration= 4112910, error= 2.510869e+07, limit=3.494932e+02
+iteration= 4112911, error= 4.801802e+06, limit=3.494932e+02
+iteration= 4112912, error= 1.779868e+07, limit=3.494932e+02
+iteration= 4112913, error= 6.488110e+06, limit=3.494932e+02
+iteration= 4112914, error= 1.394261e+07, limit=3.494932e+02
+iteration= 4112915, error= 8.224349e+06, limit=3.494932e+02
+iteration= 4112916, error= 1.339045e+07, limit=3.494932e+02
+iteration= 4112917, error= 1.053209e+07, limit=3.494932e+02
+iteration= 4112918, error= 1.506201e+07, limit=3.494932e+02
+iteration= 4112919, error= 1.200946e+07, limit=3.494932e+02
+iteration= 4112920, error= 2.095366e+07, limit=3.494932e+02
+iteration= 4112921, error= 1.176482e+07, limit=3.494932e+02
+iteration= 4112922, error= 3.643099e+07, limit=3.494932e+02
+iteration= 4112923, error= 1.068580e+07, limit=3.494932e+02
+iteration= 4112924, error= 3.947664e+07, limit=3.494932e+02
+iteration= 4112925, error= 1.038468e+07, limit=3.494932e+02
+iteration= 4112926, error= 2.330318e+07, limit=3.494932e+02
+iteration= 4112927, error= 1.061531e+07, limit=3.494932e+02
+iteration= 4112928, error= 1.806749e+07, limit=3.494932e+02
+iteration= 4112929, error= 1.164162e+07, limit=3.494932e+02
+iteration= 4112930, error= 8.966865e+07, limit=3.494932e+02
+iteration= 4112931, error= 1.243200e+07, limit=3.494932e+02
+iteration= 4112932, error= 3.872538e+07, limit=3.494932e+02
+iteration= 4112933, error= 1.148114e+07, limit=3.494932e+02
+iteration= 4112934, error= 2.282088e+07, limit=3.494932e+02
+iteration= 4112935, error= 9.242341e+06, limit=3

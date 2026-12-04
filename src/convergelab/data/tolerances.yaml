@@ -1,0 +1,11 @@
+# Verification tolerances for the compression/contact benchmark families.
+# Fixed BEFORE any policy was evaluated; the experiment records the SHA-256 of
+# this file with every verification result.  They are benchmark tolerances,
+# not universal thresholds and not acceptance criteria for industrial models.
+equilibrium_rel: 0.01        # |F_platen + F_symmetry| / |F_platen|
+force_final_rel: 0.02        # |F_final - F_ref| / |F_ref|
+curve_rel: 0.03              # max |F(u) - F_ref(u)| / |F_ref,final| over printed increments
+energy_rel: 0.03             # |E_final - E_ref| / |E_ref|
+analytic_rel: 0.01           # frictionless block vs closed-form plane-strain Neo-Hooke
+min_detF: 0.2                # minimum det(F) at Gauss points of the rubber elements
+penetration_rel_elem: 0.1    # max platen penetration / element size

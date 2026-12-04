@@ -1,0 +1,37 @@
+{
+ "benchmark": {
+  "family": "block",
+  "geometry": {
+   "a": 20.0,
+   "b": 10.0
+  },
+  "mesh": {
+   "nx": 8,
+   "ny": 4
+  },
+  "compression": 0.6,
+  "material": {
+   "c10": 0.4,
+   "d1": 0.025
+  },
+  "contact": {
+   "penalty": 50.0,
+   "friction": 0.4,
+   "stick_slope_ratio": 100.0,
+   "ctype": "NODE TO SURFACE"
+  },
+  "numerics": {
+   "initial_increment": 0.2,
+   "min_increment": null,
+   "max_increment": null,
+   "max_increments": 100
+  },
+  "element": "C3D8I",
+  "gap": 0.0,
+  "reinforcement": {
+   "row_from_outside": 1,
+   "youngs": 0.0,
+   "poisson": 0.3
+  }
+ }
+}

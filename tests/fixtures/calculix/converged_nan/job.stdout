@@ -1,0 +1,601 @@
+
+************************************************************
+
+CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sat Jul 29 10:52:01 CEST 2023
+ Decascading the MPC's
+
+ Determining the structure of the matrix:
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 598
+ number of nonzero lower triangular matrix elements
+ 8871
+
+ increment 1 attempt 1 
+ increment size= 1.000000e+00
+ sum of previous increments=0.000000e+00
+ actual step time=1.000000e+00
+ actual total time=1.000000e+00
+
+ iteration 1
+
+ Number of contact spring elements=18
+
+ Determining the structure of the matrix:
+
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 598
+ number of nonzero lower triangular matrix elements
+ 9127
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+
+Cholesky preconditioning
+
+alpha=0.000000
+alpha=0.010000
+alpha=0.020000
+alpha=0.040000
+Solving the system of equations using the iterative solver
+
+iteration= 0, error= 0.000000e+00, limit=2.121867e+00
+iteration= 1, error= 1.029672e+02, limit=2.121867e+00
+iteration= 2, error= 3.061259e+00, limit=2.121867e+00
+iteration= 3, error= 2.103304e+00, limit=2.121867e+00
+error condition (0=good, 1=bad) = 0
+# of iterations = 3
+ Using up to 1 cpu(s) for the stress calculation.
+
+ average force= 60.978143
+ time avg. forc= 60.978143
+ largest residual force= 1635.347419 in node 1223 and dof 1
+ largest increment of disp= 8.481861e+00
+ largest correction to disp= 8.481861e+00 in node 1045 and dof 1
+
+ no convergence
+
+ iteration 2
+
+ Number of contact spring elements=16
+
+ Determining the structure of the matrix:
+
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 598
+ number of nonzero lower triangular matrix elements
+ 9119
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+
+Cholesky preconditioning
+
+alpha=0.000000
+alpha=0.010000
+alpha=0.020000
+alpha=0.040000
+alpha=0.080000
+alpha=0.160000
+alpha=0.320000
+alpha=0.640000
+alpha=1.280000
+alpha=2.560000
+Solving the system of equations using the iterative solver
+
+iteration= 0, error= 0.000000e+00, limit=3.449820e-03
+iteration= 1, error= 1.058508e+01, limit=3.449820e-03
+iteration= 2, error= 5.913879e+00, limit=3.449820e-03
+iteration= 3, error= 7.280230e+00, limit=3.449820e-03
+iteration= 4, error= 1.008344e+01, limit=3.449820e-03
+iteration= 5, error= 4.427900e+00, limit=3.449820e-03
+iteration= 6, error= 3.818328e+01, limit=3.449820e-03
+iteration= 7, error= 4.656381e+00, limit=3.449820e-03
+iteration= 8, error= 5.051575e+00, limit=3.449820e-03
+iteration= 9, error= 5.122754e+00, limit=3.449820e-03
+iteration= 10, error= 3.509269e+00, limit=3.449820e-03
+iteration= 11, error= 5.233909e+01, limit=3.449820e-03
+iteration= 12, error= 4.370554e+00, limit=3.449820e-03
+iteration= 13, error= 3.640659e+00, limit=3.449820e-03
+iteration= 14, error= 1.385880e+01, limit=3.449820e-03
+iteration= 15, error= 3.062252e+00, limit=3.449820e-03
+iteration= 16, error= 5.681785e+00, limit=3.449820e-03
+iteration= 17, error= 1.444614e+01, limit=3.449820e-03
+iteration= 18, error= 4.331242e+00, limit=3.449820e-03
+iteration= 19, error= 2.024290e+01, limit=3.449820e-03
+iteration= 20, error= 3.925061e+00, limit=3.449820e-03
+iteration= 21, error= 1.001441e+01, limit=3.449820e-03
+iteration= 22, error= 3.934151e+00, limit=3.449820e-03
+iteration= 23, error= 7.445419e+00, limit=3.449820e-03
+iteration= 24, error= 9.405228e+00, limit=3.449820e-03
+iteration= 25, error= 6.817980e+00, limit=3.449820e-03
+iteration= 26, error= 3.637839e+00, limit=3.449820e-03
+iteration= 27, error= 3.848316e+00, limit=3.449820e-03
+iteration= 28, error= 4.695059e+00, limit=3.449820e-03
+iteration= 29, error= 5.423187e+00, limit=3.449820e-03
+iteration= 30, error= 2.388217e+00, limit=3.449820e-03
+iteration= 31, error= 6.272775e+00, limit=3.449820e-03
+iteration= 32, error= 1.987191e+00, limit=3.449820e-03
+iteration= 33, error= 8.029870e+00, limit=3.449820e-03
+iteration= 34, error= 2.716681e+00, limit=3.449820e-03
+iteration= 35, error= 1.925513e+01, limit=3.449820e-03
+iteration= 36, error= 2.807242e+00, limit=3.449820e-03
+iteration= 37, error= 7.060630e+01, limit=3.449820e-03
+iteration= 38, error= 3.863614e+00, limit=3.449820e-03
+iteration= 39, error= 9.953961e+01, limit=3.449820e-03
+iteration= 40, error= 8.463642e+00, limit=3.449820e-03
+iteration= 41, error= 3.422421e+00, limit=3.449820e-03
+iteration= 42, error= 9.276789e+00, limit=3.449820e-03
+iteration= 43, error= 5.116797e+00, limit=3.449820e-03
+iteration= 44, error= 5.825285e+00, limit=3.449820e-03
+iteration= 45, error= 1.055642e+01, limit=3.449820e-03
+iteration= 46, error= 5.307516e+00, limit=3.449820e-03
+iteration= 47, error= 3.739303e+00, limit=3.449820e-03
+iteration= 48, error= 2.178063e+00, limit=3.449820e-03
+iteration= 49, error= 8.730875e+00, limit=3.449820e-03
+iteration= 50, error= 1.325324e+01, limit=3.449820e-03
+iteration= 51, error= 3.028405e+00, limit=3.449820e-03
+iteration= 52, error= 1.532511e+01, limit=3.449820e-03
+iteration= 53, error= 3.724254e+00, limit=3.449820e-03
+iteration= 54, error= 4.472312e+00, limit=3.449820e-03
+iteration= 55, error= 3.381537e+00, limit=3.449820e-03
+iteration= 56, error= 4.610586e+00, limit=3.449820e-03
+iteration= 57, error= 3.634296e+00, limit=3.449820e-03
+iteration= 58, error= 5.596205e+00, limit=3.449820e-03
+iteration= 59, error= 2.655095e+01, limit=3.449820e-03
+iteration= 60, error= 2.046279e+00, limit=3.449820e-03
+iteration= 61, error= 4.583902e+00, limit=3.449820e-03
+iteration= 62, error= 2.464175e+00, limit=3.449820e-03
+iteration= 63, error= 5.142056e+00, limit=3.449820e-03
+iteration= 64, error= 2.224111e+00, limit=3.449820e-03
+iteration= 65, error= 2.730393e+00, limit=3.449820e-03
+iteration= 66, error= 1.509803e+00, limit=3.449820e-03
+iteration= 67, error= 5.210750e+00, limit=3.449820e-03
+iteration= 68, error= 2.681320e+00, limit=3.449820e-03
+iteration= 69, error= 4.385646e+00, limit=3.449820e-03
+iteration= 70, error= 7.626453e+01, limit=3.449820e-03
+iteration= 71, error= 2.016575e+00, limit=3.449820e-03
+iteration= 72, error= 3.342646e+00, limit=3.449820e-03
+iteration= 73, error= 2.322273e+00, limit=3.449820e-03
+iteration= 74, error= 3.097901e+00, limit=3.449820e-03
+iteration= 75, error= 3.994933e+00, limit=3.449820e-03
+iteration= 76, error= 1.511706e+00, limit=3.449820e-03
+iteration= 77, error= 3.277336e+00, limit=3.449820e-03
+iteration= 78, error= 2.369033e+00, limit=3.449820e-03
+iteration= 79, error= 3.454672e+00, limit=3.449820e-03
+iteration= 80, error= 1.671310e+00, limit=3.449820e-03
+iteration= 81, error= 2.818324e+00, limit=3.449820e-03
+iteration= 82, error= 1.000633e+01, limit=3.449820e-03
+iteration= 83, error= 4.443780e+00, limit=3.449820e-03
+iteration= 84, error= 1.291931e+00, limit=3.449820e-03
+iteration= 85, error= 1.653890e+00, limit=3.449820e-03
+iteration= 86, error= 2.575347e+00, limit=3.449820e-03
+iteration= 87, error= 6.278381e+00, limit=3.449820e-03
+iteration= 88, error= 1.418764e+00, limit=3.449820e-03
+iteration= 89, error= 7.068544e+00, limit=3.449820e-03
+iteration= 90, error= 3.164271e+00, limit=3.449820e-03
+iteration= 91, error= 1.953022e+00, limit=3.449820e-03
+iteration= 92, error= 5.046308e+00, limit=3.449820e-03
+iteration= 93, error= 1.473983e+00, limit=3.449820e-03
+iteration= 94, error= 2.845749e+00, limit=3.449820e-03
+iteration= 95, error= 1.517914e+00, limit=3.449820e-03
+iteration= 96, error= 2.472534e+00, limit=3.449820e-03
+iteration= 97, error= 2.715089e+00, limit=3.449820e-03
+iteration= 98, error= 7.576829e+00, limit=3.449820e-03
+iteration= 99, error= 2.254189e+00, limit=3.449820e-03
+iteration= 100, error= 1.226824e+01, limit=3.449820e-03
+iteration= 101, error= 5.859006e+00, limit=3.449820e-03
+iteration= 102, error= 1.330196e+00, limit=3.449820e-03
+iteration= 103, error= 3.821783e+00, limit=3.449820e-03
+iteration= 104, error= 1.038404e+00, limit=3.449820e-03
+iteration= 105, error= 2.905973e+00, limit=3.449820e-03
+iteration= 106, error= 2.367234e+00, limit=3.449820e-03
+iteration= 107, error= 1.193163e+00, limit=3.449820e-03
+iteration= 108, error= 1.800387e+00, limit=3.449820e-03
+iteration= 109, error= 1.383629e+00, limit=3.449820e-03
+iteration= 110, error= 8.716802e-01, limit=3.449820e-03
+iteration= 111, error= 1.163390e+01, limit=3.449820e-03
+iteration= 112, error= 2.153552e+00, limit=3.449820e-03
+iteration= 113, error= 1.337174e+00, limit=3.449820e-03
+iteration= 114, error= 2.084278e+00, limit=3.449820e-03
+iteration= 115, error= 1.506095e+00, limit=3.449820e-03
+iteration= 116, error= 7.627264e+00, limit=3.449820e-03
+iteration= 117, error= 7.542067e-01, limit=3.449820e-03
+iteration= 118, error= 1.615340e+01, limit=3.449820e-03
+iteration= 119, error= 8.100374e-01, limit=3.449820e-03
+iteration= 120, error= 4.931159e+00, limit=3.449820e-03
+iteration= 121, error= 2.059884e+00, limit=3.449820e-03
+iteration= 122, error= 1.484386e+00, limit=3.449820e-03
+iteration= 123, error= 4.612985e+00, limit=3.449820e-03
+iteration= 124, error= 1.053551e+00, limit=3.449820e-03
+iteration= 125, error= 1.115298e+00, limit=3.449820e-03
+iteration= 126, error= 1.206788e+00, limit=3.449820e-03
+iteration= 127, error= 1.955823e+00, limit=3.449820e-03
+iteration= 128, error= 4.832468e+00, limit=3.449820e-03
+iteration= 129, error= 1.666698e+00, limit=3.449820e-03
+iteration= 130, error= 2.798295e+00, limit=3.449820e-03
+iteration= 131, error= 2.058025e+00, limit=3.449820e-03
+iteration= 132, error= 1.717603e+00, limit=3.449820e-03
+iteration= 133, error= 2.446244e+00, limit=3.449820e-03
+iteration= 134, error= 1.357372e+00, limit=3.449820e-03
+iteration= 135, error= 6.697129e-01, limit=3.449820e-03
+iteration= 136, error= 9.802126e+00, limit=3.449820e-03
+iteration= 137, error= 2.211511e+00, limit=3.449820e-03
+iteration= 138, error= 1.803064e+00, limit=3.449820e-03
+iteration= 139, error= 2.032359e+00, limit=3.449820e-03
+iteration= 140, error= 9.107996e-01, limit=3.449820e-03
+iteration= 141, error= 1.734701e+00, limit=3.449820e-03
+iteration= 142, error= 2.246911e+00, limit=3.449820e-03
+iteration= 143, error= 1.089115e+00, limit=3.449820e-03
+iteration= 144, error= 3.719394e+00, limit=3.449820e-03
+iteration= 145, error= 8.611755e-01, limit=3.449820e-03
+iteration= 146, error= 1.065671e+00, limit=3.449820e-03
+iteration= 147, error= 1.980580e+00, limit=3.449820e-03
+iteration= 148, error= 3.163156e+00, limit=3.449820e-03
+iteration= 149, error= 1.698283e+00, limit=3.449820e-03
+iteration= 150, error= 1.338967e+00, limit=3.449820e-03
+iteration= 151, error= 5.949475e-01, limit=3.449820e-03
+iteration= 152, error= 7.839126e+01, limit=3.449820e-03
+iteration= 153, error= 1.788173e+00, limit=3.449820e-03
+iteration= 154, error= 1.169370e+00, limit=3.449820e-03
+iteration= 155, error= 2.174341e+00, limit=3.449820e-03
+iteration= 156, error= 2.632822e+00, limit=3.449820e-03
+iteration= 157, error= 6.192864e-01, limit=3.449820e-03
+iteration= 158, error= 8.478782e-01, limit=3.449820e-03
+iteration= 159, error= 1.063488e+00, limit=3.449820e-03
+iteration= 160, error= 3.415938e+01, limit=3.449820e-03
+iteration= 161, error= 9.934771e-01, limit=3.449820e-03
+iteration= 162, error= 1.735665e+00, limit=3.449820e-03
+iteration= 163, error= 1.933189e+00, limit=3.449820e-03
+iteration= 164, error= 9.761675e-01, limit=3.449820e-03
+iteration= 165, error= 4.741081e+00, limit=3.449820e-03
+iteration= 166, error= 7.258331e-01, limit=3.449820e-03
+iteration= 167, error= 3.242581e+00, limit=3.449820e-03
+iteration= 168, error= 1.186016e+00, limit=3.449820e-03
+iteration= 169, error= 2.020501e+00, limit=3.449820e-03
+iteration= 170, error= 3.972646e+00, limit=3.449820e-03
+iteration= 171, error= 7.909956e-01, limit=3.449820e-03
+iteration= 172, error= 1.052111e+01, limit=3.449820e-03
+iteration= 173, error= 6.998319e-01, limit=3.449820e-03
+iteration= 174, error= 2.913254e+00, limit=3.449820e-03
+iteration= 175, error= 2.405581e+00, limit=3.449820e-03
+iteration= 176, error= 6.475513e+01, limit=3.449820e-03
+iteration= 177, error= 1.240203e+00, limit=3.449820e-03
+iteration= 178, error= 2.200232e+00, limit=3.449820e-03
+iteration= 179, error= 7.327159e-01, limit=3.449820e-03
+iteration= 180, error= 8.981092e+00, limit=3.449820e-03
+iteration= 181, error= 1.544982e+00, limit=3.449820e-03
+iteration= 182, error= 2.132651e+00, limit=3.449820e-03
+iteration= 183, error= 1.335872e+01, limit=3.449820e-03
+iteration= 184, error= 2.245831e+00, limit=3.449820e-03
+iteration= 185, error= 2.419350e+00, limit=3.449820e-03
+iteration= 186, error= 1.772497e+00, limit=3.449820e-03
+iteration= 187, error= 6.577669e-01, limit=3.449820e-03
+iteration= 188, error= 1.839078e+00, limit=3.449820e-03
+iteration= 189, error= 2.840184e+00, limit=3.449820e-03
+iteration= 190, error= 1.917015e+00, limit=3.449820e-03
+iteration= 191, error= 7.467261e-01, limit=3.449820e-03
+iteration= 192, error= 6.533983e+00, limit=3.449820e-03
+iteration= 193, error= 3.029987e+00, limit=3.449820e-03
+iteration= 194, error= 1.744457e+00, limit=3.449820e-03
+iteration= 195, error= 3.182724e+00, limit=3.449820e-03
+iteration= 196, error= 2.571358e+00, limit=3.449820e-03
+iteration= 197, error= 4.877469e+00, limit=3.449820e-03
+iteration= 198, error= 2.439608e+00, limit=3.449820e-03
+iteration= 199, error= 2.059514e+00, limit=3.449820e-03
+iteration= 200, error= 1.080140e+00, limit=3.449820e-03
+iteration= 201, error= 9.606760e-01, limit=3.449820e-03
+iteration= 202, error= 1.365313e+01, limit=3.449820e-03
+iteration= 203, error= 1.021451e+00, limit=3.449820e-03
+[... convergelab fixture: 56279 lines removed ...]
+iteration= 37296, error= 1.570303e+02, limit=1.853588e+01
+iteration= 37297, error= 3.903561e+01, limit=1.853588e+01
+iteration= 37298, error= 8.269414e+01, limit=1.853588e+01
+iteration= 37299, error= 4.749909e+01, limit=1.853588e+01
+iteration= 37300, error= 4.016010e+01, limit=1.853588e+01
+iteration= 37301, error= 7.146283e+01, limit=1.853588e+01
+iteration= 37302, error= 4.371134e+01, limit=1.853588e+01
+iteration= 37303, error= 8.710785e+01, limit=1.853588e+01
+iteration= 37304, error= 8.982744e+01, limit=1.853588e+01
+iteration= 37305, error= 3.138721e+01, limit=1.853588e+01
+iteration= 37306, error= 5.508457e+01, limit=1.853588e+01
+iteration= 37307, error= 1.262374e+02, limit=1.853588e+01
+iteration= 37308, error= 9.559026e+02, limit=1.853588e+01
+iteration= 37309, error= 3.928557e+01, limit=1.853588e+01
+iteration= 37310, error= 1.219757e+02, limit=1.853588e+01
+iteration= 37311, error= 3.219286e+01, limit=1.853588e+01
+iteration= 37312, error= 1.529911e+02, limit=1.853588e+01
+iteration= 37313, error= 2.504271e+01, limit=1.853588e+01
+iteration= 37314, error= 3.869113e+02, limit=1.853588e+01
+iteration= 37315, error= 5.666649e+01, limit=1.853588e+01
+iteration= 37316, error= 6.826723e+01, limit=1.853588e+01
+iteration= 37317, error= 3.130771e+02, limit=1.853588e+01
+iteration= 37318, error= 5.166796e+01, limit=1.853588e+01
+iteration= 37319, error= 5.529916e+01, limit=1.853588e+01
+iteration= 37320, error= 4.186683e+01, limit=1.853588e+01
+iteration= 37321, error= 1.475939e+02, limit=1.853588e+01
+iteration= 37322, error= 2.121814e+02, limit=1.853588e+01
+iteration= 37323, error= 8.777777e+01, limit=1.853588e+01
+iteration= 37324, error= 1.123067e+02, limit=1.853588e+01
+iteration= 37325, error= 4.086736e+01, limit=1.853588e+01
+iteration= 37326, error= 1.093233e+02, limit=1.853588e+01
+iteration= 37327, error= 1.000388e+02, limit=1.853588e+01
+iteration= 37328, error= 3.537059e+01, limit=1.853588e+01
+iteration= 37329, error= 2.182810e+03, limit=1.853588e+01
+iteration= 37330, error= 7.792781e+01, limit=1.853588e+01
+iteration= 37331, error= 6.261112e+01, limit=1.853588e+01
+iteration= 37332, error= 4.220199e+01, limit=1.853588e+01
+iteration= 37333, error= 6.074126e+01, limit=1.853588e+01
+iteration= 37334, error= 1.115215e+02, limit=1.853588e+01
+iteration= 37335, error= 2.155729e+03, limit=1.853588e+01
+iteration= 37336, error= 7.581858e+01, limit=1.853588e+01
+iteration= 37337, error= 3.215269e+01, limit=1.853588e+01
+iteration= 37338, error= 8.517469e+02, limit=1.853588e+01
+iteration= 37339, error= 4.301463e+01, limit=1.853588e+01
+iteration= 37340, error= 5.794621e+03, limit=1.853588e+01
+iteration= 37341, error= 4.728703e+01, limit=1.853588e+01
+iteration= 37342, error= 1.028622e+02, limit=1.853588e+01
+iteration= 37343, error= 3.246869e+01, limit=1.853588e+01
+iteration= 37344, error= 5.680188e+01, limit=1.853588e+01
+iteration= 37345, error= 2.270441e+02, limit=1.853588e+01
+iteration= 37346, error= 2.376981e+01, limit=1.853588e+01
+iteration= 37347, error= 4.692043e+01, limit=1.853588e+01
+iteration= 37348, error= 4.955617e+01, limit=1.853588e+01
+iteration= 37349, error= 1.659740e+02, limit=1.853588e+01
+iteration= 37350, error= 3.310250e+01, limit=1.853588e+01
+iteration= 37351, error= 5.828678e+01, limit=1.853588e+01
+iteration= 37352, error= 6.224780e+01, limit=1.853588e+01
+iteration= 37353, error= 5.376752e+01, limit=1.853588e+01
+iteration= 37354, error= 1.536718e+02, limit=1.853588e+01
+iteration= 37355, error= 7.328506e+01, limit=1.853588e+01
+iteration= 37356, error= 4.959070e+02, limit=1.853588e+01
+iteration= 37357, error= 7.027532e+01, limit=1.853588e+01
+iteration= 37358, error= 5.178553e+01, limit=1.853588e+01
+iteration= 37359, error= 5.995888e+01, limit=1.853588e+01
+iteration= 37360, error= 6.214887e+01, limit=1.853588e+01
+iteration= 37361, error= 5.821326e+02, limit=1.853588e+01
+iteration= 37362, error= 2.364321e+01, limit=1.853588e+01
+iteration= 37363, error= 1.857001e+02, limit=1.853588e+01
+iteration= 37364, error= 4.864144e+01, limit=1.853588e+01
+iteration= 37365, error= 7.422584e+01, limit=1.853588e+01
+iteration= 37366, error= 1.158202e+02, limit=1.853588e+01
+iteration= 37367, error= 6.958020e+01, limit=1.853588e+01
+iteration= 37368, error= 5.810719e+01, limit=1.853588e+01
+iteration= 37369, error= 3.999929e+01, limit=1.853588e+01
+iteration= 37370, error= 3.221988e+02, limit=1.853588e+01
+iteration= 37371, error= 9.359832e+01, limit=1.853588e+01
+iteration= 37372, error= 3.994594e+01, limit=1.853588e+01
+iteration= 37373, error= 4.004485e+01, limit=1.853588e+01
+iteration= 37374, error= 6.191847e+01, limit=1.853588e+01
+iteration= 37375, error= 9.115880e+01, limit=1.853588e+01
+iteration= 37376, error= 5.577895e+01, limit=1.853588e+01
+iteration= 37377, error= 4.070095e+01, limit=1.853588e+01
+iteration= 37378, error= 5.543150e+01, limit=1.853588e+01
+iteration= 37379, error= 3.630919e+02, limit=1.853588e+01
+iteration= 37380, error= 3.323297e+01, limit=1.853588e+01
+iteration= 37381, error= 1.469771e+02, limit=1.853588e+01
+iteration= 37382, error= 6.424587e+01, limit=1.853588e+01
+iteration= 37383, error= 6.801992e+01, limit=1.853588e+01
+iteration= 37384, error= 8.787399e+02, limit=1.853588e+01
+iteration= 37385, error= 3.218258e+01, limit=1.853588e+01
+iteration= 37386, error= 1.499426e+02, limit=1.853588e+01
+iteration= 37387, error= 5.770273e+01, limit=1.853588e+01
+iteration= 37388, error= 5.961110e+01, limit=1.853588e+01
+iteration= 37389, error= 1.994673e+02, limit=1.853588e+01
+iteration= 37390, error= 8.983250e+01, limit=1.853588e+01
+iteration= 37391, error= 5.972680e+01, limit=1.853588e+01
+iteration= 37392, error= 1.765189e+02, limit=1.853588e+01
+iteration= 37393, error= 6.359593e+01, limit=1.853588e+01
+iteration= 37394, error= 3.648822e+01, limit=1.853588e+01
+iteration= 37395, error= 1.147477e+02, limit=1.853588e+01
+iteration= 37396, error= 3.031901e+02, limit=1.853588e+01
+iteration= 37397, error= 3.098310e+01, limit=1.853588e+01
+iteration= 37398, error= 1.548509e+02, limit=1.853588e+01
+iteration= 37399, error= 2.488468e+01, limit=1.853588e+01
+iteration= 37400, error= 5.953553e+01, limit=1.853588e+01
+iteration= 37401, error= 3.267694e+01, limit=1.853588e+01
+iteration= 37402, error= 1.861049e+02, limit=1.853588e+01
+iteration= 37403, error= 7.275358e+01, limit=1.853588e+01
+iteration= 37404, error= 4.878408e+01, limit=1.853588e+01
+iteration= 37405, error= 7.201567e+01, limit=1.853588e+01
+iteration= 37406, error= 5.830572e+01, limit=1.853588e+01
+iteration= 37407, error= 4.409529e+02, limit=1.853588e+01
+iteration= 37408, error= 4.845635e+01, limit=1.853588e+01
+iteration= 37409, error= 2.642255e+02, limit=1.853588e+01
+iteration= 37410, error= 7.941245e+01, limit=1.853588e+01
+iteration= 37411, error= 3.172508e+01, limit=1.853588e+01
+iteration= 37412, error= 2.561745e+02, limit=1.853588e+01
+iteration= 37413, error= 5.668624e+01, limit=1.853588e+01
+iteration= 37414, error= 8.678624e+01, limit=1.853588e+01
+iteration= 37415, error= 1.409813e+02, limit=1.853588e+01
+iteration= 37416, error= 2.211006e+01, limit=1.853588e+01
+iteration= 37417, error= 5.940773e+01, limit=1.853588e+01
+iteration= 37418, error= 2.303832e+01, limit=1.853588e+01
+iteration= 37419, error= 2.758238e+01, limit=1.853588e+01
+iteration= 37420, error= 3.656481e+01, limit=1.853588e+01
+iteration= 37421, error= 4.882870e+01, limit=1.853588e+01
+iteration= 37422, error= 5.605068e+01, limit=1.853588e+01
+iteration= 37423, error= 3.552285e+02, limit=1.853588e+01
+iteration= 37424, error= 4.402596e+01, limit=1.853588e+01
+iteration= 37425, error= 3.638649e+01, limit=1.853588e+01
+iteration= 37426, error= 4.268728e+01, limit=1.853588e+01
+iteration= 37427, error= 5.809174e+01, limit=1.853588e+01
+iteration= 37428, error= 4.674194e+01, limit=1.853588e+01
+iteration= 37429, error= 7.135141e+01, limit=1.853588e+01
+iteration= 37430, error= 7.523618e+01, limit=1.853588e+01
+iteration= 37431, error= 4.064446e+01, limit=1.853588e+01
+iteration= 37432, error= 2.137652e+02, limit=1.853588e+01
+iteration= 37433, error= 8.940372e+01, limit=1.853588e+01
+iteration= 37434, error= 3.804526e+01, limit=1.853588e+01
+iteration= 37435, error= 2.831183e+01, limit=1.853588e+01
+iteration= 37436, error= 3.510662e+02, limit=1.853588e+01
+iteration= 37437, error= 1.499297e+02, limit=1.853588e+01
+iteration= 37438, error= 3.179126e+01, limit=1.853588e+01
+iteration= 37439, error= 4.367197e+02, limit=1.853588e+01
+iteration= 37440, error= 2.723586e+01, limit=1.853588e+01
+iteration= 37441, error= 9.554193e+01, limit=1.853588e+01
+iteration= 37442, error= 1.806726e+02, limit=1.853588e+01
+iteration= 37443, error= 2.456752e+01, limit=1.853588e+01
+iteration= 37444, error= 1.328263e+02, limit=1.853588e+01
+iteration= 37445, error= 4.894145e+01, limit=1.853588e+01
+iteration= 37446, error= 9.223737e+02, limit=1.853588e+01
+iteration= 37447, error= 4.597415e+01, limit=1.853588e+01
+iteration= 37448, error= 2.294535e+02, limit=1.853588e+01
+iteration= 37449, error= 3.924202e+01, limit=1.853588e+01
+iteration= 37450, error= 9.453441e+01, limit=1.853588e+01
+iteration= 37451, error= 1.296704e+02, limit=1.853588e+01
+iteration= 37452, error= 3.287918e+01, limit=1.853588e+01
+iteration= 37453, error= 2.744951e+02, limit=1.853588e+01
+iteration= 37454, error= 4.288661e+01, limit=1.853588e+01
+iteration= 37455, error= 4.002075e+01, limit=1.853588e+01
+iteration= 37456, error= 1.687405e+02, limit=1.853588e+01
+iteration= 37457, error= 5.003199e+01, limit=1.853588e+01
+iteration= 37458, error= 6.150398e+02, limit=1.853588e+01
+iteration= 37459, error= 3.512388e+01, limit=1.853588e+01
+iteration= 37460, error= 6.157727e+01, limit=1.853588e+01
+iteration= 37461, error= 1.405838e+01, limit=1.853588e+01
+error condition (0=good, 1=bad) = 0
+# of iterations = 37461
+ Using up to 1 cpu(s) for the stress calculation.
+
+ average force= 14107912.088639
+ time avg. forc= 14107912.088639
+ largest residual force= 3589564880.028702 in node 1177 and dof 3
+ largest increment of disp= 1.639991e+02
+ largest correction to disp= 7.879669e+01 in node 1004 and dof 1
+
+ no convergence
+
+ iteration 6
+
+ Number of contact spring elements=2
+
+ Determining the structure of the matrix:
+
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 598
+ number of nonzero lower triangular matrix elements
+ 8903
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+
+Cholesky preconditioning
+
+alpha=0.000000
+alpha=0.010000
+alpha=0.020000
+alpha=0.040000
+alpha=0.080000
+alpha=0.160000
+alpha=0.320000
+alpha=0.640000
+alpha=1.280000
+alpha=2.560000
+alpha=5.120000
+alpha=10.240000
+alpha=20.480000
+Solving the system of equations using the iterative solver
+
+iteration= 0, error= 0.000000e+00, limit=2.914897e+01
+iteration= 1, error= 0.000000e+00, limit=2.914897e+01
+error condition (0=good, 1=bad) = 0
+# of iterations = 1
+ Using up to 1 cpu(s) for the stress calculation.
+
+ average force= nan
+ time avg. forc= 0.010000
+ largest residual force= 0.000000 in node 1177 and dof 3
+ largest increment of disp= 1.639991e+02
+ largest correction to disp= 0.000000e+00
+
+ convergence
+
+ the increment size exceeds the remainder of the step and is decreased to 0.000000e+00
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+
+  The numbers below are estimated upper bounds
+
+  number of:
+
+   nodes:         1258
+   elements:          112
+   one-dimensional elements:            0
+   two-dimensional elements:            0
+   integration points per element:            8
+   degrees of freedom per node:            3
+   layers per element:            1
+
+   distributed facial loads:            0
+   distributed volumetric loads:            0
+   concentrated loads:            0
+   single point constraints:          226
+   multiple point constraints:            1
+   terms in all multiple point constraints:            1
+   tie constraints:            1
+   dependent nodes tied by cyclic constraints:            0
+   dependent nodes in pre-tension constraints:            0
+
+   sets:           15
+   terms in all sets:          656
+
+   materials:            3
+   constants per material and temperature:            4
+   temperature points per material:            1
+   plastic data points per material:            0
+
+   orientations:            0
+   amplitudes:            2
+   data points in all amplitudes:            2
+   print requests:            6
+   transformations:            0
+   property cards:            0
+
+ *INFO reading *HYPERELASTIC: nonlinear geometric
+       effects are turned on
+
+
+ STEP            1
+
+ *INFO reading *STEP: nonlinear geometric
+       effects are turned on
+
+ *WARNING reading *STATIC:
+          the minimum increment    0.0000000000000000     
+          is smaller then 1.e-6 times the 
+          step time;
+          the minimum increment is changed
+          to    9.9999999999999995E-007
+          which is the minimum of the initial
+          increment time and 1.e-6 times the step time
+
+ Static analysis was selected
+
+ Nonlinear material laws are taken into account
+
+ Newton-Raphson iterative procedure is active
+
+ Nonlinear geometric effects are taken into account
+
+
+ Job finished
+
+________________________________________
+
+Total CalculiX Time: 1.927578
+________________________________________

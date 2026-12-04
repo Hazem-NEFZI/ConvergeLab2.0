@@ -1,0 +1,204 @@
+{
+  "capabilities": {
+    "adapter": "calculix",
+    "solver": "CalculiX ccx",
+    "solver_version": "2.21",
+    "executable": "/usr/bin/ccx",
+    "log_only_analysis": true,
+    "full_rerun": true,
+    "restart_from_checkpoint": "step_boundary",
+    "monitoring_during_execution": "log_polling",
+    "online_intervention": false,
+    "settings_change_after_restart": "step-level numerical cards (*STATIC increments/solver, *CONTROLS TIME INCREMENTATION/LINE SEARCH, *STEP INC) of the restarted steps; model-definition data cannot change after restart",
+    "linear_solvers": [
+      "SPOOLES",
+      "ITERATIVE SCALING",
+      "ITERATIVE CHOLESKY"
+    ],
+    "supported_actions": [
+      "inc_conservative",
+      "inc_very_conservative",
+      "newton_patience",
+      "inc_conservative_patience",
+      "fixed_increments",
+      "line_search_wide",
+      "linear_solver_alt"
+    ],
+    "residual_definition": "calculix:max_residual_force/time_avg_force[%]",
+    "notes": [
+      "Restart: *RESTART,WRITE stores results at the end of steps only; a recovery can restart from the last completed step (*RESTART,READ) with new step-level numerical settings. Restart inside a step is not possible.",
+      "Monitoring: .sta/.cvg are written during the run and can be polled; settings cannot be changed while the solver runs (no API); the only online intervention is stopping the process.",
+      "Residuals are CalculiX-normalized (largest residual force / time-averaged force, in %); they are not comparable with other solvers' residual norms.",
+      "Line search only acts for face-to-face (SURFACE TO SURFACE) penalty contact."
+    ],
+    "tested": true
+  },
+  "official_contact1": {
+    "status": "pass",
+    "values_compared": 195,
+    "max_abs_diff": 1.7104192000000001e-16,
+    "max_abs_ref": 4.222693,
+    "criterion": "max |diff| <= 1e-4 * max |ref|",
+    "return_code": 0,
+    "example_dir": "/opt/ccx-pkgs/extract/usr/share/doc/calculix-ccx-test/examples/test",
+    "note": "reference file comes from the 2.11 example package; solver is 2.21"
+  },
+  "block_homogeneous": {
+    "status": "pass",
+    "criterion": "max relative force error < 1e-3 at every increment",
+    "rows": [
+      {
+        "mesh": "4x2",
+        "compression": 0.1,
+        "increments_checked": 20,
+        "max_rel_error_vs_analytic": 2.8483303177994438e-06,
+        "return_code": 0
+      },
+      {
+        "mesh": "4x2",
+        "compression": 0.3,
+        "increments_checked": 20,
+        "max_rel_error_vs_analytic": 8.256953798748178e-07,
+        "return_code": 0
+      },
+      {
+        "mesh": "4x2",
+        "compression": 0.5,
+        "increments_checked": 20,
+        "max_rel_error_vs_analytic": 1.6869126602998682e-06,
+        "return_code": 0
+      },
+      {
+        "mesh": "10x5",
+        "compression": 0.1,
+        "increments_checked": 20,
+        "max_rel_error_vs_analytic": 2.6399638597819063e-06,
+        "return_code": 0
+      },
+      {
+        "mesh": "10x5",
+        "compression": 0.3,
+        "increments_checked": 20,
+        "max_rel_error_vs_analytic": 6.811696717009006e-07,
+        "return_code": 0
+      },
+      {
+        "mesh": "10x5",
+        "compression": 0.5,
+        "increments_checked": 20,
+        "max_rel_error_vs_analytic": 3.2175658268675394e-06,
+        "return_code": 0
+      }
+    ]
+  },
+  "ring_small_deflection_CPE4": {
+    "status": "info",
+    "element": "CPE4",
+    "note": "plausibility check: analytic value assumes point loads, small strain and curved-beam theory",
+    "rows": [
+      {
+        "t": 4.0,
+        "mesh": "2x16",
+        "k_fe": 0.08542930210573672,
+        "k_analytic": 0.01744054383145972,
+        "ratio_fe_over_analytic": 4.898316413255248,
+        "return_code": 0
+      },
+      {
+        "t": 4.0,
+        "mesh": "4x32",
+        "k_fe": 0.04102213277226276,
+        "k_analytic": 0.01744054383145972,
+        "ratio_fe_over_analytic": 2.3521131662342967,
+        "return_code": 0
+      },
+      {
+        "t": 4.0,
+        "mesh": "8x64",
+        "k_fe": 0.024313899394766168,
+        "k_analytic": 0.01744054383145972,
+        "ratio_fe_over_analytic": 1.3941021352159964,
+        "return_code": 0
+      },
+      {
+        "t": 6.0,
+        "mesh": "2x16",
+        "k_fe": 0.21698457571807453,
+        "k_analytic": 0.06029605401943029,
+        "ratio_fe_over_analytic": 3.5986530005454695,
+        "return_code": 0
+      },
+      {
+        "t": 6.0,
+        "mesh": "4x32",
+        "k_fe": 0.12998032975953544,
+        "k_analytic": 0.06029605401943029,
+        "ratio_fe_over_analytic": 2.1557020915108227,
+        "return_code": 0
+      },
+      {
+        "t": 6.0,
+        "mesh": "8x64",
+        "k_fe": 0.08508623392359536,
+        "k_analytic": 0.06029605401943029,
+        "ratio_fe_over_analytic": 1.4111409993127657,
+        "return_code": 0
+      }
+    ]
+  },
+  "ring_small_deflection_C3D8I": {
+    "status": "info",
+    "element": "C3D8I",
+    "note": "plausibility check: analytic value assumes point loads, small strain and curved-beam theory",
+    "rows": [
+      {
+        "t": 4.0,
+        "mesh": "2x16",
+        "k_fe": 0.018223949148577324,
+        "k_analytic": 0.01744054383145972,
+        "ratio_fe_over_analytic": 1.0449186289537873,
+        "return_code": 0
+      },
+      {
+        "t": 4.0,
+        "mesh": "4x32",
+        "k_fe": 0.017984104585915168,
+        "k_analytic": 0.01744054383145972,
+        "ratio_fe_over_analytic": 1.031166502587778,
+        "return_code": 0
+      },
+      {
+        "t": 4.0,
+        "mesh": "8x64",
+        "k_fe": 0.017896289737180767,
+        "k_analytic": 0.01744054383145972,
+        "ratio_fe_over_analytic": 1.0261314045092425,
+        "return_code": 0
+      },
+      {
+        "t": 6.0,
+        "mesh": "2x16",
+        "k_fe": 0.0662236341814829,
+        "k_analytic": 0.06029605401943029,
+        "ratio_fe_over_analytic": 1.0983079284117407,
+        "return_code": 0
+      },
+      {
+        "t": 6.0,
+        "mesh": "4x32",
+        "k_fe": 0.06495918797937267,
+        "k_analytic": 0.06029605401943029,
+        "ratio_fe_over_analytic": 1.0773372990285515,
+        "return_code": 0
+      },
+      {
+        "t": 6.0,
+        "mesh": "8x64",
+        "k_fe": 0.06453617172686078,
+        "k_analytic": 0.06029605401943029,
+        "ratio_fe_over_analytic": 1.0703216450294428,
+        "return_code": 0
+      }
+    ]
+  }
+}

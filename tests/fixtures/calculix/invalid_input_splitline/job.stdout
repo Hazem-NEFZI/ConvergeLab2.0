@@ -1,0 +1,15 @@
+
+************************************************************
+
+CalculiX Version 2.21, Copyright(C) 1998-2023 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sat Jul 29 10:52:01 CEST 2023
+ *ERROR in splitline: there should not
+        be more than 16 entries in a 
+        line; 
+1,10,19,28,37,1001,1010,1019,1028,1037,1,10,19,28,37,1001,1010,1019,1028,1037,1,10,19,28,37,1001,1010,1019,1028,1037,1,10,19,28,37,1001,1010,1019,1028,1037

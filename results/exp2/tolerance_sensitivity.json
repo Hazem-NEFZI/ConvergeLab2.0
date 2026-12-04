@@ -1,0 +1,147 @@
+{
+ "db": "/home/user/convergelab/work/exp2/convergelab.sqlite",
+ "scaled_keys": [
+  "equilibrium_rel",
+  "force_final_rel",
+  "curve_rel",
+  "energy_rel",
+  "analytic_rel",
+  "penetration_rel_elem"
+ ],
+ "not_scaled": [
+  "min_detF"
+ ],
+ "note": "reporting only; the frozen tolerances are unchanged",
+ "rows": [
+  {
+   "factor": 0.5,
+   "tolerances": {
+    "equilibrium_rel": 0.005,
+    "force_final_rel": 0.01,
+    "curve_rel": 0.015,
+    "energy_rel": 0.015,
+    "analytic_rel": 0.005,
+    "min_detF": 0.2,
+    "penetration_rel_elem": 0.05
+   },
+   "attempts_reverified": 609,
+   "reliable_references": 290,
+   "baseline_states": {
+    "verification_passed": 213,
+    "not_applicable": 44,
+    "verification_failed": 33,
+    "converged_verification_incomplete": 15
+   },
+   "recovery_cases": 77,
+   "recoverable_by_some_action": 43,
+   "verified_recoveries": {
+    "A_fixed_sequence": 43,
+    "B_rules": 42,
+    "C_history_knn": 43,
+    "oracle_upper_bound": 43
+   },
+   "total_cost_s": {
+    "A_fixed_sequence": 320.8,
+    "B_rules": 297.7,
+    "C_history_knn": 282.5,
+    "oracle_upper_bound": 198.7
+   },
+   "paired_C_minus_A_verified": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "paired_B_minus_A_verified": [
+    -1.0,
+    -3.0,
+    0.0
+   ]
+  },
+  {
+   "factor": 1.0,
+   "tolerances": {
+    "equilibrium_rel": 0.01,
+    "force_final_rel": 0.02,
+    "curve_rel": 0.03,
+    "energy_rel": 0.03,
+    "analytic_rel": 0.01,
+    "min_detF": 0.2,
+    "penetration_rel_elem": 0.1
+   },
+   "attempts_reverified": 609,
+   "reliable_references": 305,
+   "baseline_states": {
+    "verification_passed": 257,
+    "not_applicable": 44,
+    "verification_failed": 4
+   },
+   "recovery_cases": 48,
+   "recoverable_by_some_action": 43,
+   "verified_recoveries": {
+    "A_fixed_sequence": 43,
+    "B_rules": 43,
+    "C_history_knn": 43,
+    "oracle_upper_bound": 43
+   },
+   "total_cost_s": {
+    "A_fixed_sequence": 140.3,
+    "B_rules": 175.2,
+    "C_history_knn": 139.7,
+    "oracle_upper_bound": 107.9
+   },
+   "paired_C_minus_A_verified": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "paired_B_minus_A_verified": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "factor": 2.0,
+   "tolerances": {
+    "equilibrium_rel": 0.02,
+    "force_final_rel": 0.04,
+    "curve_rel": 0.06,
+    "energy_rel": 0.06,
+    "analytic_rel": 0.02,
+    "min_detF": 0.2,
+    "penetration_rel_elem": 0.2
+   },
+   "attempts_reverified": 609,
+   "reliable_references": 305,
+   "baseline_states": {
+    "verification_passed": 259,
+    "not_applicable": 44,
+    "verification_failed": 2
+   },
+   "recovery_cases": 46,
+   "recoverable_by_some_action": 41,
+   "verified_recoveries": {
+    "A_fixed_sequence": 41,
+    "B_rules": 41,
+    "C_history_knn": 41,
+    "oracle_upper_bound": 41
+   },
+   "total_cost_s": {
+    "A_fixed_sequence": 131.8,
+    "B_rules": 155.4,
+    "C_history_knn": 131.8,
+    "oracle_upper_bound": 100.2
+   },
+   "paired_C_minus_A_verified": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "paired_B_minus_A_verified": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+# Example: a tighter recovery budget (CPU-seconds), e.g. for a nightly batch.
+max_attempts: 2
+max_cost_s: 60.0
+per_attempt_timeout_s: 45.0
+min_increment: 1.0e-5          # no action may request an increment below 1e-5 of the step
+allowlist: [inc_conservative, newton_patience, inc_conservative_patience]   # only these may run automatically

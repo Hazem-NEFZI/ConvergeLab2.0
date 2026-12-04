@@ -1,0 +1,2282 @@
+{
+ "n": 61,
+ "physics": [
+  {
+   "family": "block",
+   "group_id": "blk01_a20_b10_coarse_n2s",
+   "physics_hash": "6632eba3249b91ea",
+   "source_cases": [
+    "blk01_a20_b10_coarse_n2s_v01"
+   ],
+   "spec": {
+    "compression": 0.3,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "block",
+    "gap": 0.0,
+    "geometry": {
+     "a": 20.0,
+     "b": 10.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nx": 8,
+     "ny": 4
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "block",
+   "group_id": "blk01_a20_b10_coarse_n2s",
+   "physics_hash": "89025ce6f99aa3ca",
+   "source_cases": [
+    "blk01_a20_b10_coarse_n2s_v05"
+   ],
+   "spec": {
+    "compression": 0.3,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.2,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "block",
+    "gap": 0.0,
+    "geometry": {
+     "a": 20.0,
+     "b": 10.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nx": 8,
+     "ny": 4
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "block",
+   "group_id": "blk01_a20_b10_coarse_n2s",
+   "physics_hash": "3f2af05e1b9801e0",
+   "source_cases": [
+    "blk01_a20_b10_coarse_n2s_v10",
+    "blk01_a20_b10_coarse_n2s_v11"
+   ],
+   "spec": {
+    "compression": 0.3,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "block",
+    "gap": 0.0,
+    "geometry": {
+     "a": 20.0,
+     "b": 10.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nx": 8,
+     "ny": 4
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "block",
+   "group_id": "blk03_a20_b10_fine_n2s",
+   "physics_hash": "7eb7e39326ddcb73",
+   "source_cases": [
+    "blk03_a20_b10_fine_n2s_v01"
+   ],
+   "spec": {
+    "compression": 0.3,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "block",
+    "gap": 0.0,
+    "geometry": {
+     "a": 20.0,
+     "b": 10.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nx": 16,
+     "ny": 8
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "block",
+   "group_id": "blk05_a12_b10_coarse_n2s",
+   "physics_hash": "1f09145ce2afef0b",
+   "source_cases": [
+    "blk05_a12_b10_coarse_n2s_v01",
+    "blk05_a12_b10_coarse_n2s_v02"
+   ],
+   "spec": {
+    "compression": 0.3,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "block",
+    "gap": 0.0,
+    "geometry": {
+     "a": 12.0,
+     "b": 10.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nx": 5,
+     "ny": 4
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "block",
+   "group_id": "blk05_a12_b10_coarse_n2s",
+   "physics_hash": "b3a9b3a4de88d28f",
+   "source_cases": [
+    "blk05_a12_b10_coarse_n2s_v05"
+   ],
+   "spec": {
+    "compression": 0.3,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.2,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "block",
+    "gap": 0.0,
+    "geometry": {
+     "a": 12.0,
+     "b": 10.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nx": 5,
+     "ny": 4
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "block",
+   "group_id": "blk07_a12_b10_fine_n2s",
+   "physics_hash": "5c5bb5e95f7b6215",
+   "source_cases": [
+    "blk07_a12_b10_fine_n2s_v01"
+   ],
+   "spec": {
+    "compression": 0.3,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "block",
+    "gap": 0.0,
+    "geometry": {
+     "a": 12.0,
+     "b": 10.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nx": 10,
+     "ny": 8
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "block",
+   "group_id": "blk07_a12_b10_fine_n2s",
+   "physics_hash": "3ecaef3a74f37a4a",
+   "source_cases": [
+    "blk07_a12_b10_fine_n2s_v06"
+   ],
+   "spec": {
+    "compression": 0.3,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.4,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "block",
+    "gap": 0.0,
+    "geometry": {
+     "a": 12.0,
+     "b": 10.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nx": 10,
+     "ny": 8
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "block",
+   "group_id": "blk07_a12_b10_fine_n2s",
+   "physics_hash": "6af33fd63995465a",
+   "source_cases": [
+    "blk07_a12_b10_fine_n2s_v09",
+    "blk07_a12_b10_fine_n2s_v10"
+   ],
+   "spec": {
+    "compression": 0.3,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "block",
+    "gap": 0.0,
+    "geometry": {
+     "a": 12.0,
+     "b": 10.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nx": 10,
+     "ny": 8
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng01_t2.5_E0_n2s",
+   "physics_hash": "19aed379247f94f2",
+   "source_cases": [
+    "rng01_t2.5_E0_n2s_v01"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng01_t2.5_E0_n2s",
+   "physics_hash": "dd86a43a1a28809e",
+   "source_cases": [
+    "rng01_t2.5_E0_n2s_v02",
+    "rng01_t2.5_E0_n2s_v03"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng01_t2.5_E0_n2s",
+   "physics_hash": "0b33ab88cfcd2211",
+   "source_cases": [
+    "rng01_t2.5_E0_n2s_v04",
+    "rng01_t2.5_E0_n2s_v05"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng01_t2.5_E0_n2s",
+   "physics_hash": "bd40af474c358605",
+   "source_cases": [
+    "rng01_t2.5_E0_n2s_v06"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng01_t2.5_E0_n2s",
+   "physics_hash": "fea686c22042688a",
+   "source_cases": [
+    "rng01_t2.5_E0_n2s_v07",
+    "rng01_t2.5_E0_n2s_v08"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng01_t2.5_E0_n2s",
+   "physics_hash": "8715c4f3a9851f13",
+   "source_cases": [
+    "rng01_t2.5_E0_n2s_v09"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng02_t2.5_E0_s2s",
+   "physics_hash": "da3c03bead1c09fc",
+   "source_cases": [
+    "rng02_t2.5_E0_s2s_v01"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng02_t2.5_E0_s2s",
+   "physics_hash": "54bfaa24033d329d",
+   "source_cases": [
+    "rng02_t2.5_E0_s2s_v02",
+    "rng02_t2.5_E0_s2s_v03"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng02_t2.5_E0_s2s",
+   "physics_hash": "b3231e0588b6a2e8",
+   "source_cases": [
+    "rng02_t2.5_E0_s2s_v04"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng02_t2.5_E0_s2s",
+   "physics_hash": "d5b35640506ac461",
+   "source_cases": [
+    "rng02_t2.5_E0_s2s_v05"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng02_t2.5_E0_s2s",
+   "physics_hash": "346274c035daa9d3",
+   "source_cases": [
+    "rng02_t2.5_E0_s2s_v06"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng02_t2.5_E0_s2s",
+   "physics_hash": "412b834ed5c7ffc7",
+   "source_cases": [
+    "rng02_t2.5_E0_s2s_v07",
+    "rng02_t2.5_E0_s2s_v08"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng02_t2.5_E0_s2s",
+   "physics_hash": "d3166792ad080f88",
+   "source_cases": [
+    "rng02_t2.5_E0_s2s_v09"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng03_t2.5_E500_n2s",
+   "physics_hash": "8810cbce79647552",
+   "source_cases": [
+    "rng03_t2.5_E500_n2s_v01",
+    "rng03_t2.5_E500_n2s_v02"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng03_t2.5_E500_n2s",
+   "physics_hash": "897af7fb1624f989",
+   "source_cases": [
+    "rng03_t2.5_E500_n2s_v03",
+    "rng03_t2.5_E500_n2s_v04"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng03_t2.5_E500_n2s",
+   "physics_hash": "960fddda0b8c8bf7",
+   "source_cases": [
+    "rng03_t2.5_E500_n2s_v05"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng03_t2.5_E500_n2s",
+   "physics_hash": "e98442cb3caff4f2",
+   "source_cases": [
+    "rng03_t2.5_E500_n2s_v06"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng03_t2.5_E500_n2s",
+   "physics_hash": "3ac1865b9df65cf9",
+   "source_cases": [
+    "rng03_t2.5_E500_n2s_v07"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng03_t2.5_E500_n2s",
+   "physics_hash": "af18b9a136a7a17c",
+   "source_cases": [
+    "rng03_t2.5_E500_n2s_v08",
+    "rng03_t2.5_E500_n2s_v09"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng04_t2.5_E500_s2s",
+   "physics_hash": "1db093865f0d33d2",
+   "source_cases": [
+    "rng04_t2.5_E500_s2s_v01"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng04_t2.5_E500_s2s",
+   "physics_hash": "6a07f535c882febb",
+   "source_cases": [
+    "rng04_t2.5_E500_s2s_v02"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng04_t2.5_E500_s2s",
+   "physics_hash": "e09e1fa250d0063c",
+   "source_cases": [
+    "rng04_t2.5_E500_s2s_v03",
+    "rng04_t2.5_E500_s2s_v04"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng04_t2.5_E500_s2s",
+   "physics_hash": "2288a39c347ea043",
+   "source_cases": [
+    "rng04_t2.5_E500_s2s_v05"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng04_t2.5_E500_s2s",
+   "physics_hash": "818bab48e6e56005",
+   "source_cases": [
+    "rng04_t2.5_E500_s2s_v06"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng04_t2.5_E500_s2s",
+   "physics_hash": "bc3e9e9403030d75",
+   "source_cases": [
+    "rng04_t2.5_E500_s2s_v07"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng04_t2.5_E500_s2s",
+   "physics_hash": "891b5a0082b0a951",
+   "source_cases": [
+    "rng04_t2.5_E500_s2s_v08"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng04_t2.5_E500_s2s",
+   "physics_hash": "6f7f4492cbf89c61",
+   "source_cases": [
+    "rng04_t2.5_E500_s2s_v09"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 2.5
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng05_t4_E0_n2s",
+   "physics_hash": "6b70990c5d2aa236",
+   "source_cases": [
+    "rng05_t4_E0_n2s_v01"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng05_t4_E0_n2s",
+   "physics_hash": "25dbcb5b9879b9c4",
+   "source_cases": [
+    "rng05_t4_E0_n2s_v02",
+    "rng05_t4_E0_n2s_v03"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng05_t4_E0_n2s",
+   "physics_hash": "9d36acd18f8bf42b",
+   "source_cases": [
+    "rng05_t4_E0_n2s_v04"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng05_t4_E0_n2s",
+   "physics_hash": "3b9538b6fc7b4942",
+   "source_cases": [
+    "rng05_t4_E0_n2s_v05"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng05_t4_E0_n2s",
+   "physics_hash": "5055f67763e4f4d9",
+   "source_cases": [
+    "rng05_t4_E0_n2s_v06",
+    "rng05_t4_E0_n2s_v07"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng05_t4_E0_n2s",
+   "physics_hash": "90a933b8e2262348",
+   "source_cases": [
+    "rng05_t4_E0_n2s_v08"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng05_t4_E0_n2s",
+   "physics_hash": "3d4061a9a1b51ae7",
+   "source_cases": [
+    "rng05_t4_E0_n2s_v09"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng06_t4_E0_s2s",
+   "physics_hash": "cee2e51e2d969e9a",
+   "source_cases": [
+    "rng06_t4_E0_s2s_v01"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng06_t4_E0_s2s",
+   "physics_hash": "6a4bf135bfc421ea",
+   "source_cases": [
+    "rng06_t4_E0_s2s_v02"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng06_t4_E0_s2s",
+   "physics_hash": "d2e008dc3abcf5e2",
+   "source_cases": [
+    "rng06_t4_E0_s2s_v03"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng06_t4_E0_s2s",
+   "physics_hash": "9028e6b98c7a8d30",
+   "source_cases": [
+    "rng06_t4_E0_s2s_v04"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng06_t4_E0_s2s",
+   "physics_hash": "05235824f8dec326",
+   "source_cases": [
+    "rng06_t4_E0_s2s_v05"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng06_t4_E0_s2s",
+   "physics_hash": "106aec91f7fe6da6",
+   "source_cases": [
+    "rng06_t4_E0_s2s_v06"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng06_t4_E0_s2s",
+   "physics_hash": "eafc9ea9e63ae16f",
+   "source_cases": [
+    "rng06_t4_E0_s2s_v07"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng06_t4_E0_s2s",
+   "physics_hash": "8c45f97cf7e67eb7",
+   "source_cases": [
+    "rng06_t4_E0_s2s_v08",
+    "rng06_t4_E0_s2s_v09"
+   ],
+   "spec": {
+    "compression": 0.65,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 0.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng07_t4_E500_n2s",
+   "physics_hash": "2d9826ce2c8b7b02",
+   "source_cases": [
+    "rng07_t4_E500_n2s_v01"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng07_t4_E500_n2s",
+   "physics_hash": "7f6492f9d85e6a12",
+   "source_cases": [
+    "rng07_t4_E500_n2s_v02"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng07_t4_E500_n2s",
+   "physics_hash": "71318ebc3c787099",
+   "source_cases": [
+    "rng07_t4_E500_n2s_v04",
+    "rng07_t4_E500_n2s_v05"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng07_t4_E500_n2s",
+   "physics_hash": "46bfddd91a89c805",
+   "source_cases": [
+    "rng07_t4_E500_n2s_v06",
+    "rng07_t4_E500_n2s_v07"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng07_t4_E500_n2s",
+   "physics_hash": "29993a0c75d9e76b",
+   "source_cases": [
+    "rng07_t4_E500_n2s_v08"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "NODE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng08_t4_E500_s2s",
+   "physics_hash": "17c30717bd759ade",
+   "source_cases": [
+    "rng08_t4_E500_s2s_v01"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng08_t4_E500_s2s",
+   "physics_hash": "d24def308131fabd",
+   "source_cases": [
+    "rng08_t4_E500_s2s_v02"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.0,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng08_t4_E500_s2s",
+   "physics_hash": "c3ef2cbf215cd220",
+   "source_cases": [
+    "rng08_t4_E500_s2s_v04",
+    "rng08_t4_E500_s2s_v05"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.3,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng08_t4_E500_s2s",
+   "physics_hash": "320c4b52de3c91e3",
+   "source_cases": [
+    "rng08_t4_E500_s2s_v06"
+   ],
+   "spec": {
+    "compression": 0.45,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  },
+  {
+   "family": "ring",
+   "group_id": "rng08_t4_E500_s2s",
+   "physics_hash": "7e0e2d63d249ed6b",
+   "source_cases": [
+    "rng08_t4_E500_s2s_v07"
+   ],
+   "spec": {
+    "compression": 0.55,
+    "contact": {
+     "ctype": "SURFACE TO SURFACE",
+     "friction": 0.6,
+     "penalty": 50.0,
+     "stick_slope_ratio": 100.0
+    },
+    "element": "C3D8I",
+    "family": "ring",
+    "gap": 0.0,
+    "geometry": {
+     "r_out": 20.0,
+     "t": 4.0
+    },
+    "material": {
+     "c10": 0.4,
+     "d1": 0.025
+    },
+    "mesh": {
+     "nr": 3,
+     "nt": 32
+    },
+    "reinforcement": {
+     "poisson": 0.3,
+     "row_from_outside": 1,
+     "youngs": 500.0
+    }
+   }
+  }
+ ],
+ "selection_rule": "distinct physics of experiment 1 with a reliable reference solution (two refined runs agree within 1/3 of the verification tolerances)",
+ "source": "experiment 1 database (convergelab benchmark, 168 cases)"
+}

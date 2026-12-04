@@ -1,0 +1,7 @@
+# Default per-case recovery budget used by the benchmark comparison.
+max_attempts: 4
+max_cost_s: 300.0            # CPU-seconds of additional compute (all attempts + verification)
+per_attempt_timeout_s: 120.0 # wall/CPU limit per attempt (single-threaded runs)
+min_increment: 1.0e-6        # smallest increment (fraction of the step) any action may request
+allowlist: [inc_conservative, inc_very_conservative, newton_patience, inc_conservative_patience,
+            fixed_increments, line_search_wide, linear_solver_alt]

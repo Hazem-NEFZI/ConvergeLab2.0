@@ -1,0 +1,34 @@
+{
+  "action_id": "baseline",
+  "adapter": "calculix",
+  "command": [
+    "/usr/bin/ccx",
+    "-i",
+    "job"
+  ],
+  "cpu_time_s": 5.342428,
+  "env": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "files_sha256": {
+    "job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "job.cvg": "42ae78859f76d375c55a30e3d2f2e3d7cfbac188d9397af33593d854386d2fb6",
+    "job.dat": "43929777ac96962a224c2211090d6e84ce48c557091bc60b966b517b140cc315",
+    "job.frd": "d3d7e24ea894c603a124225d792b04432eedbd7f24cd32fd90adada1516f7a2a",
+    "job.inp": "d20e89f16dc7565f2ad2a3c83abaf3111025c56231a6e558a22d4cfae5f02afb",
+    "job.sta": "fc3aa79e4d8230b8ccfbb05437c2dd6d8ec6216e856ce4f9e2030e7dc8974922",
+    "job.stdout": "52fbad05b1aa6f0d306ca6458b3140115e52e663aa7e9c5cf8c8df714140e4fe",
+    "source.sha256": "55bc4d334acb16478e68eb71a602879723bd088c04d3726b5d784653794db279",
+    "spooles.out": "afe04973864121d5adb7c58e353b98b7fd82a56a47f8147ea3a6e6c9beafa5c4"
+  },
+  "frozen_at": "2026-12-04T15:36:33+0000",
+  "input_sha256": "d20e89f16dc7565f2ad2a3c83abaf3111025c56231a6e558a22d4cfae5f02afb",
+  "mode": "full_rerun",
+  "queue_time_note": "local execution: no scheduler queue",
+  "queue_time_s": 0.0,
+  "return_code": 255,
+  "source_sha256": "d20e89f16dc7565f2ad2a3c83abaf3111025c56231a6e558a22d4cfae5f02afb",
+  "stopped_by_monitor": false,
+  "timed_out": false,
+  "wall_time_s": 5.614856774000145
+}
