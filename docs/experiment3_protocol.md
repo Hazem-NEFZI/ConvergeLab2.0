@@ -144,4 +144,7 @@ are never called guarantees.
 
 ## Later edits
 
-(none)
+* After the evaluation: execution notes (3 workers instead of 4; one interruption by a
+  machine restart during the reference stage, resumed by the idempotent runner) and a
+  post-hoc diagnosis of the two failed models are in `results/exp3/NOTES.md`. The design
+  above was not changed.
