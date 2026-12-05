@@ -89,6 +89,27 @@ def test_diagnose_a_folder_of_runs_with_csv(tmp_path, capsys):
         main(["diagnose", FIX, "--job", "job"])
 
 
+def test_diagnosis_applies_the_recovery_loop_guard():
+    """Invalid input: the recovery loop stops before any policy runs, and the diagnosis says so."""
+    from convergelab.predict.service import diagnose
+    d = diagnose(os.path.join(FIX, "invalid_input_splitline"))
+    assert d["category"] == "invalid_input_or_model" and "manual review" in d["guard"]
+    assert all(x["kind"] == "stop" and x["action_id"] is None and "guard" in x["why"] for x in d["decisions"].values())
+    assert d["decisions"]["A"]["policy_alone"]  # the policy's own proposal is kept for reference
+    # a numerical failure is not guarded
+    d = diagnose(os.path.join(FIX, "crash_rc255"))
+    assert "guard" not in d and any(x["action_id"] for x in d["decisions"].values())
+
+
+def test_dataset_from_imported_runs_says_why_it_is_empty(tmp_path, capsys):
+    db = str(tmp_path / "mine.sqlite")
+    assert main(["import", FAILED, "--db", db, "--case-id", "c1", "--group", "g1"]) == 0
+    capsys.readouterr()
+    rc = main(["dataset", "--db", db, "--out", str(tmp_path / "ds"), "--name", "mine"])
+    err = capsys.readouterr().err
+    assert rc == 1 and "convergelab benchmark" in err and "convergelab import" in err
+
+
 def test_diagnose_text_and_json(capsys):
     rc, out = run(capsys, "diagnose", FAILED)
     assert rc == 0 and "did not converge" in out and "recoverability score" in out

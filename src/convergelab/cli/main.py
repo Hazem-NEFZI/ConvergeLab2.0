@@ -596,6 +596,12 @@ def cmd_dataset(a) -> int:
     from ..predict.dataset import build
     man = build(a.db, a.out, a.name, a.per_attempt_limit)
     print(f"dataset {a.name}: {man['rows']} written to {a.out}")
+    if not man["rows"]["cases"]:
+        print("no training row: the dataset builder reads experiment databases written by `convergelab benchmark` "
+              "(each case run as submitted, then every applicable numerical action on each failed case, with "
+              "verification). Runs added with `convergelab import` have no action runs and no verification, so "
+              "they give no rows.", file=sys.stderr)
+        return 1
     return 0
 
 

@@ -15,7 +15,7 @@ The command prints a session URL and opens it in your browser. Useful options:
 |---|---|
 | `--no-execute` | analysis only: the app never starts a solver |
 | `--runs DIR` | parent directory of the run directories the app creates (default `convergelab_runs`) |
-| `--models DIR` | use another model bundle (for example one you trained on your own runs) |
+| `--models DIR` | use another model bundle (for example one you trained with `convergelab train`) |
 | `--port N` | first port to try on 127.0.0.1 (the next ones are tried if it is busy) |
 | `--no-browser` | print the URL without opening a browser |
 

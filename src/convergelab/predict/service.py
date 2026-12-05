@@ -228,6 +228,16 @@ def diagnose(run_dir: str, job: Optional[str] = None, deck_path: Optional[str] =
                            "rules_fired": d.rationale.get("rules_fired"), "abstained": d.abstained,
                            "limitations": d.rationale.get("known_limitations"),
                            "out_of_training_range": d.rationale.get("out_of_training_range")}
+    # the recovery loop stops before any policy runs for these categories (orchestrator guard):
+    # show what would really happen, and keep each policy's own proposal for reference
+    from ..orchestrator import _guard
+    g = _guard(base)
+    if g:
+        out["guard"] = g
+        for d in decisions.values():
+            own = d["title"] or ("stop" if d["kind"] != "run" else d["action_id"])
+            d.update({"kind": "stop", "action_id": None, "title": None, "policy_alone": own,
+                      "why": f"recovery loop guard: {g} (the policy alone would propose: {own})"})
     out["decisions"] = decisions
     if not deck_text:
         out["note"] = "no input deck found: deck features, action support and policy D are unavailable"

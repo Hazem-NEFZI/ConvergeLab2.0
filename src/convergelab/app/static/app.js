@@ -573,6 +573,7 @@
     const ev = Array.isArray(r.category_evidence) ? r.category_evidence : r.category_evidence ? [typeof r.category_evidence === 'string' ? r.category_evidence : JSON.stringify(r.category_evidence)] : [];
     if (ev.length) L.push('', ...ev.map(e => `- ${e}`));
     L.push('', `Increments converged: ${r.increments_converged ?? '–'} · increment attempts: ${r.increment_attempts ?? '–'} · cut-backs: ${tl.cutbacks ?? '–'} · Newton iterations: ${r.newton_iterations ?? '–'}`);
+    if (r.guard) L.push('', `**The recovery loop will not try numerical changes on this run:** ${r.guard}.`);
     if (!r.converged && r.recoverability) {
       L.push('', `## Chance of recovery: ${fmt(r.recoverability.score, 3)} (${recBand(r.recoverability.score)[1]})`, '', ...evidenceMd('recoverability'));
       L.push(...driversMd(r.recoverability.explanation));
@@ -832,6 +833,9 @@
       out.push(banner('error', 'The run did not converge: ' + String(r.category || 'unknown').replace(/_/g, ' '),
         r.terminal_message ? 'Last solver message: ' + r.terminal_message : '',
         r.category_evidence ? h('div', { class: 'small muted' }, 'Evidence: ' + (Array.isArray(r.category_evidence) ? r.category_evidence.join('; ') : typeof r.category_evidence === 'object' ? JSON.stringify(r.category_evidence) : r.category_evidence)) : null));
+    }
+    if (r.guard) {
+      out.push(banner('warning', 'The recovery loop will not try numerical changes on this run', r.guard.charAt(0).toUpperCase() + r.guard.slice(1) + '. Each policy\'s own proposal is listed below for reference only.'));
     }
     if ((r.upload_notes || []).length) {
       out.push(banner('info', 'About the uploaded files', null, h('ul', { class: 'small' }, r.upload_notes.map(n => h('li', null, n)))));
