@@ -301,7 +301,7 @@ def cmd_recover(a) -> int:
 def cmd_benchmark(a) -> int:
     from ..experiments.runner import BenchmarkRunner, select_case_set
     cases = select_case_set(a.case_set, a.smoke)
-    BenchmarkRunner(a.work, cases, a.workers, share_references_by_physics=a.case_set in ("exp2", "exp3")).run_pipeline(
+    BenchmarkRunner(a.work, cases, a.workers, share_references_by_physics=a.case_set in ("exp2", "exp3", "exp4")).run_pipeline(
         a.stages.split(","))
     return 0
 
@@ -496,7 +496,7 @@ def cmd_models(a) -> int:
               f"sha256 {c['sha256_16']}")
     if b.policy_doc:
         print(f"  policy D: beta={b.policy_doc['beta']:g}, p_stop={b.policy_doc['p_stop']:g}")
-    print("Model cards: docs/model_cards.md. Held-out results: results/exp3/holdout_report.md")
+    print("Model cards: docs/model_cards.md. Held-out results: results/exp3/ and results/exp4/")
     return 0
 
 
@@ -518,7 +518,8 @@ def cmd_train(a) -> int:
 
 def cmd_holdout(a) -> int:
     from ..experiments.evaluate3 import run_holdout
-    run_holdout(a.test, a.train, a.out)
+    from ..predict.freeze import MODELS_DIR
+    run_holdout(a.test, a.train, a.out, models_dir=a.models or MODELS_DIR, allow_unfrozen=a.allow_unfrozen)
     print(open(os.path.join(a.out, "holdout_report.md")).read())
     return 0
 
@@ -591,9 +592,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--work", default="work/benchmark")
     s.add_argument("--workers", type=int, default=max(1, os.cpu_count() or 1))
     s.add_argument("--smoke", action="store_true", help="4-case smoke version (a few minutes)")
-    s.add_argument("--case-set", choices=("exp1", "exp2", "exp3"), default="exp1",
+    s.add_argument("--case-set", choices=("exp1", "exp2", "exp3", "exp4"), default="exp1",
                    help="exp1: 168-case benchmark; exp2: as-submitted numerics experiment (docs/experiment2_protocol.md); "
-                        "exp3: held-out test set (docs/experiment3_protocol.md)")
+                        "exp3, exp4: held-out test sets (docs/experiment3_protocol.md, docs/experiment4_protocol.md)")
     s.add_argument("--stages", default="generate,baseline,matrix,reference,verify")
     s.set_defaults(func=cmd_benchmark)
 
@@ -674,10 +675,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", required=True)
     s.set_defaults(func=cmd_train)
 
-    s = sub.add_parser("holdout", help="experiment 3: evaluate the frozen models on the held-out test set")
-    s.add_argument("--test", default="datasets/exp3")
-    s.add_argument("--train", nargs="+", default=["datasets/exp1", "datasets/exp2"])
-    s.add_argument("--out", default="results/exp3")
+    s = sub.add_parser("holdout", help="evaluate the frozen models on a held-out test set (experiment 3 or 4)")
+    s.add_argument("--test", default="datasets/exp4")
+    s.add_argument("--train", nargs="+", default=["datasets/exp1", "datasets/exp2", "datasets/exp3"],
+                   help="the models' training datasets (policy C is refitted on them)")
+    s.add_argument("--out", default="results/exp4")
+    s.add_argument("--models", default=None, help="model directory (default: the shipped, frozen models)")
+    s.add_argument("--allow-unfrozen", action="store_true",
+                   help="evaluate even when the models or scoring code differ from FROZEN.json (the report says so)")
     s.set_defaults(func=cmd_holdout)
 
     s = sub.add_parser("app", help="local web app (127.0.0.1 only, opens your browser)")

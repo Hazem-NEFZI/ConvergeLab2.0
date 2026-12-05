@@ -1,9 +1,9 @@
-"""Experiment 3: held-out evaluation of the frozen 2.0 models and policy D.
+"""Held-out evaluation of the frozen models and policy D (experiment 3: 2.0 models; experiment 4: 2.1 models).
 
 Implements ``docs/experiment3_protocol.md`` section 8.  Refuses to run unless the
 model files and the feature/scoring/policy code match ``models/FROZEN.json``.
 
-Uncertainty: cluster bootstrap over the experiment-3 base-model groups (2,000
+Uncertainty: cluster bootstrap over the test set's base-model groups (2,000
 resamples, percentile intervals).  A model is called better than a baseline only
 when the 95 % interval of the paired difference excludes zero.
 """
@@ -23,6 +23,9 @@ from ..predict.models import Model, load_bundle
 from ..predict.train import (ACTIONS, alarm_stats, case_features, load_task, run_level)
 
 N_BOOT = 2000
+# test dataset name -> (title, protocol, version of the models it tests)
+EXPERIMENTS = {"exp3": ("Experiment 3", "docs/experiment3_protocol.md", "2.0"),
+               "exp4": ("Experiment 4", "docs/experiment4_protocol.md", "2.1")}
 BOOT_SEED = 20261206
 
 
@@ -114,7 +117,11 @@ def run_holdout(test_dir: str, train_dirs: Sequence[str], out_dir: str, models_d
         raise SystemExit("models or frozen code differ from FROZEN.json; refusing to evaluate:\n  " + "\n  ".join(diffs))
     models = load_bundle(models_dir)
     policy_doc = json.load(open(os.path.join(models_dir, "policy_d.json")))
-    res: Dict[str, Any] = {"protocol": "docs/experiment3_protocol.md", "freeze_check": diffs or "identical",
+    exp = os.path.basename(os.path.normpath(test_dir))
+    exp = exp if exp in EXPERIMENTS else "exp3"
+    res: Dict[str, Any] = {"experiment": exp, "protocol": EXPERIMENTS[exp][1], "freeze_check": diffs or "identical",
+                           "models_dir": os.path.abspath(models_dir),
+                           "train_datasets": [os.path.basename(os.path.normpath(d)) for d in train_dirs],
                            "frozen_manifest": json.load(open(os.path.join(models_dir, "FROZEN.json")))
                            if os.path.exists(os.path.join(models_dir, "FROZEN.json")) else None,
                            "n_boot": N_BOOT}
@@ -246,10 +253,12 @@ def _ci(c, nd=3):
 
 
 def write_report(r: Dict[str, Any], path: str) -> None:
-    L: List[str] = ["# Experiment 3: held-out results of the ConvergeLab 2.0 models", "",
-                    "Protocol: `docs/experiment3_protocol.md` (committed before any experiment-3 run). "
+    exp = r.get("experiment", "exp3")
+    name, protocol, version = EXPERIMENTS[exp]
+    L: List[str] = [f"# {name}: held-out results of the ConvergeLab {version} models", "",
+                    f"Protocol: `{protocol}` (committed before any {name.lower()} run). "
                     f"Freeze check: **{r['freeze_check'] if isinstance(r['freeze_check'], str) else 'DIFFERENT'}**. "
-                    "Intervals: cluster bootstrap over the experiment-3 base-model groups "
+                    f"Intervals: cluster bootstrap over the {name.lower()} base-model groups "
                     f"({r['n_boot']} resamples). A model is called better than a baseline only when the 95 % interval "
                     "of the paired difference excludes zero.", "",
                     "These are results on generated benchmark models (two families, CalculiX 2.21); "
@@ -294,7 +303,8 @@ def write_report(r: Dict[str, Any], path: str) -> None:
     p = r["policies"]
     L += ["## Recovery policies", "", f"{p['n_recovery_cases']} recovery cases in {p['n_groups']} groups. "
           f"Policy D parameters (frozen): beta={p['d_parameters']['beta']:g}, p_stop={p['d_parameters']['p_stop']:g}. "
-          f"Policy C was refitted on experiments 1 + 2 (selected {p['c_selection']['selected']}).", "",
+          f"Policy C was refitted on the training datasets "
+          f"({', '.join(r.get('train_datasets') or ['exp1', 'exp2'])}; selected {p['c_selection']['selected']}).", "",
           "| policy | verified recoveries | total CPU-s | CPU-s per verified recovery | attempts (mean) |",
           "|---|---|---|---|---|"]
     for k, s in p["summary"].items():
@@ -325,7 +335,7 @@ def write_report(r: Dict[str, Any], path: str) -> None:
 
 def main(argv=None) -> int:
     import argparse
-    ap = argparse.ArgumentParser(description="Experiment 3: held-out evaluation of the frozen 2.0 models")
+    ap = argparse.ArgumentParser(description="Held-out evaluation of the frozen models")
     ap.add_argument("--test", default="datasets/exp3")
     ap.add_argument("--train", nargs="+", default=["datasets/exp1", "datasets/exp2"])
     ap.add_argument("--out", default="results/exp3")
