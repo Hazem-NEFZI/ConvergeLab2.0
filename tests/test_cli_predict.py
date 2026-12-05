@@ -118,6 +118,9 @@ def test_diagnose_text_and_json(capsys):
     rc, out = run(capsys, "diagnose", FAILED, "--json")
     d = json.loads(out)
     assert d["converged"] is False and set(d["decisions"]) == {"A", "B", "D"}
+    # reasons are shown with action titles, not as a Python list of ids
+    why = d["decisions"]["A"]["why"]
+    assert "['" not in why and "Conservative automatic incrementation >" in why
 
 
 def test_watch_once_replays_the_logs(capsys):

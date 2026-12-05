@@ -9,6 +9,7 @@ import glob
 import json
 import math
 import os
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..actions import CATALOG, NUMERICAL_ACTIONS
@@ -177,6 +178,26 @@ def case_inputs(sig, deck_text: Optional[str], deck_dir: Optional[str]) -> Dict[
     return x
 
 
+_ACTION_LIST = re.compile(r"\[('[a-z_]+'(?:, '[a-z_]+')*)\]")
+
+
+def readable_reason(why: Any) -> Any:
+    """Display form of a policy reason: a Python list of action ids becomes the action titles in order.
+
+    Only the text shown to people changes; the policies (frozen code) are untouched.
+    """
+    if not isinstance(why, str):
+        return why
+
+    def titles(m: "re.Match[str]") -> str:
+        ids = re.findall(r"'([a-z_]+)'", m.group(1))
+        if not all(i in CATALOG for i in ids):
+            return m.group(0)
+        return "(" + " > ".join(CATALOG[i].title for i in ids) + ")"
+
+    return _ACTION_LIST.sub(titles, why)
+
+
 def diagnose(run_dir: str, job: Optional[str] = None, deck_path: Optional[str] = None,
              bundle: Optional[Bundle] = None, budget=None) -> Dict[str, Any]:
     from ..budget import Ledger
@@ -224,7 +245,7 @@ def diagnose(run_dir: str, job: Optional[str] = None, deck_path: Optional[str] =
         d = pol.decide(st)
         decisions[name] = {"policy": pol.name, "kind": d.kind, "action_id": d.action_id,
                            "title": CATALOG[d.action_id].title if d.action_id else None,
-                           "why": d.rationale.get("why_ranked") or d.rationale.get("reason"),
+                           "why": readable_reason(d.rationale.get("why_ranked") or d.rationale.get("reason")),
                            "rules_fired": d.rationale.get("rules_fired"), "abstained": d.abstained,
                            "limitations": d.rationale.get("known_limitations"),
                            "out_of_training_range": d.rationale.get("out_of_training_range")}
