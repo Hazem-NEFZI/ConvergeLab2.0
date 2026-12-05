@@ -1,0 +1,15 @@
+{
+ "dataset": "exp1",
+ "per_attempt_limit_s": 120.0,
+ "rows": {
+  "actions": 508,
+  "cases": 168,
+  "watch": 3337
+ },
+ "sha256": {
+  "actions.csv": "f57d30308978d18385baa4b04bfa8647098718c88dcbdef6de456b8b09150d6f",
+  "cases.csv": "400156ecd64e57a417739e2222c5a1b3253a1d75fd661879fc0f40647e56400d",
+  "watch.csv": "379b338c135f0ea20bebbf66ee089746e34fb75baceb4f30a658abbe6a072498"
+ },
+ "source_db": "benchmark"
+}

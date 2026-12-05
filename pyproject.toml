@@ -14,6 +14,7 @@ dependencies = ["PyYAML>=6.0"]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+train = ["scikit-learn>=1.3", "numpy>=1.24"]
 
 [project.scripts]
 convergelab = "convergelab.cli.main:main"
@@ -22,7 +23,7 @@ convergelab = "convergelab.cli.main:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-convergelab = ["database/schema.sql", "data/*.yaml", "data/*.json"]
+convergelab = ["database/schema.sql", "data/*.yaml", "data/*.json", "models/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
