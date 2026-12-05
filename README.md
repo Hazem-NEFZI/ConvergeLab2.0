@@ -13,6 +13,8 @@ and accept the result only if it passes verification.
 ![Data stays local](https://img.shields.io/badge/data-stays%20local-555555)
 ![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
 
+**[Website and live dashboard](https://hazem-nefzi.github.io/convergelab/)**
+
 <img src="docs/images/demo.gif" width="900" alt="Terminal session: convergelab analyzes a CalculiX run that stopped at 78 % of its load, recommends conservative incrementation, previews the two-line input change with the physics fingerprint unchanged, then runs it and reports a verified recovery in a new run directory.">
 
 <sub>Recorded session: every line of output is real output of ConvergeLab and CalculiX 2.21 on a failed benchmark run
@@ -73,8 +75,9 @@ Execution is a **dry run by default**: nothing is executed without `--execute`.
 ## The dashboard
 
 One static HTML file with its data embedded (no server, no network requests).
-Open `results/dashboard.html` (experiment 1) or `results/exp2/dashboard.html`
-(experiment 2) in a browser.
+Try it live: [experiment 1](https://hazem-nefzi.github.io/convergelab/app/experiment-1.html) ·
+[experiment 2](https://hazem-nefzi.github.io/convergelab/app/experiment-2.html), or open
+`results/dashboard.html` / `results/exp2/dashboard.html` locally.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
@@ -92,6 +95,15 @@ the third was verified.
 </picture>
 
 ## Quick start
+
+Anyone can use it on their own runs (BSD-3-Clause licence; it runs locally,
+nothing is uploaded). To use the command-line tool only:
+
+```bash
+pip install git+https://github.com/Hazem-NEFZI/convergelab.git
+```
+
+To also get the tests, fixtures and benchmark results, clone the repository:
 
 ```bash
 git clone https://github.com/Hazem-NEFZI/convergelab.git
@@ -448,7 +460,7 @@ The benchmark therefore uses full reruns only.
 
 ## Test status
 
-`python -m pytest -q`: **100 passed** (92 without the solver, 8 integration tests
+`python -m pytest -q`: **101 passed** (93 without the solver, 8 integration tests
 with the real `ccx` 2.21), on 2026-12-05 in this environment.
 
 ## Repository layout
@@ -471,7 +483,8 @@ src/convergelab/
 tests/                unit + integration tests, real CalculiX fixtures (PROVENANCE.md)
 docs/                 adapter guide, configuration, schema, features, verification,
                       policies, protocol, provenance, research note, French report;
-                      images/ (README screenshots), demo/ (recorded demo session)
+                      images/ (README screenshots), demo/ (recorded demo session);
+                      index.html + app/ (the project website, served by GitHub Pages)
 examples/             import-format example, budget, verification context
 results/              generated results (JSON, CSV, Markdown, dashboard); results/exp2/ for experiment 2
 ```

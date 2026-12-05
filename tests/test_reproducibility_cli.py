@@ -83,3 +83,12 @@ def test_cli_output_piped_into_head_is_not_an_error():
     p.stdout.close()  # the reader goes away before the output is written, as `| head` can
     err = p.stderr.read().decode()
     assert p.wait() == 0 and "BrokenPipeError" not in err
+
+
+def test_dashboard_back_link_is_optional_and_escaped(tmp_path):
+    from convergelab.dashboard.static import build_dashboard
+    res = os.path.join(os.path.dirname(__file__), "..", "results", "benchmark_results.json")
+    plain = open(build_dashboard(res, None, str(tmp_path / "a.html"))).read()
+    assert 'class="back"' not in plain
+    linked = open(build_dashboard(res, None, str(tmp_path / "b.html"), back_link='../"x')).read()
+    assert '<a class="back" href="../&quot;x">' in linked

@@ -44,7 +44,7 @@ aiderait sur des modèles industriels réels.**
   voisins avec abstention, expérimental). Base SQLite locale, ligne de
   commande en mode recommandation (aucune exécution sans `--execute`) et
   tableau de bord HTML statique.
-* Tests : `python -m pytest -q` → **100 réussis**, dont 8 tests d'intégration
+* Tests : `python -m pytest -q` → **101 réussis**, dont 8 tests d'intégration
   avec le vrai `ccx` 2.21.
 
 ## 2. Expériences réellement exécutées

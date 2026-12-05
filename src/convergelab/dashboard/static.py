@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from html import escape
 from typing import Any, Dict, List, Optional
 
 KEEP = ("proposed_action", "why_ranked", "supporting_experiments", "estimated_cost_s", "abstained",
@@ -50,7 +51,8 @@ def _per_case(results_dir: str) -> List[Dict[str, str]]:
         return [r for r in csv.DictReader(fh) if r["policy"] in ("A_fixed_sequence", "B_rules", "C_history_knn")]
 
 
-def build_dashboard(results_path: str, db: Optional[str], out: str) -> str:
+def build_dashboard(results_path: str, db: Optional[str], out: str, back_link: Optional[str] = None) -> str:
+    """Write the dashboard; ``back_link`` (optional) adds a link back to a home page, e.g. for a website copy."""
     res = json.load(open(results_path))
     data = {
         "summary": res["summary"], "ci": res["uncertainty_95ci"], "desc": res["descriptive"],
@@ -61,6 +63,8 @@ def build_dashboard(results_path: str, db: Optional[str], out: str) -> str:
         "fingerprint": (res.get("code_fingerprint") or {}).get("combined"),
     }
     html = TEMPLATE.replace("/*__DATA__*/null", json.dumps(data, default=str).replace("</", "<\\/"))
+    back = f'<a class="back" href="{escape(back_link, quote=True)}">&larr; ConvergeLab home</a>' if back_link else ""
+    html = html.replace("<!--__BACK__-->", back)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w") as fh:
         fh.write(html)
@@ -106,6 +110,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;
  padding:6px 8px;font-size:12px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:5}
 .tip b{font-weight:600}
+.back{display:inline-block;font-size:13px;color:var(--text-secondary);text-decoration:none;margin:0 0 10px}
+.back:hover{color:var(--text-primary);text-decoration:underline}
 .filters{display:flex;gap:10px;margin:0 0 10px;align-items:center;font-size:12px;color:var(--text-secondary)}
 select,button{font:inherit;font-size:12px;padding:3px 6px;background:var(--surface-1);color:var(--text-primary);
  border:1px solid var(--border);border-radius:5px}
@@ -130,7 +136,7 @@ td.id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size
 .step dt{color:var(--text-secondary)} .step dd{margin:0}
 details{margin-top:4px} summary{cursor:pointer;color:var(--text-secondary);font-size:12px}
 </style></head>
-<body><div class="viz-root">
+<body><div class="viz-root"><!--__BACK__-->
 <div style="display:flex;justify-content:space-between;align-items:baseline">
 <h1>ConvergeLab: recovery policy comparison</h1>
 <button id="theme" type="button">Toggle theme</button></div>

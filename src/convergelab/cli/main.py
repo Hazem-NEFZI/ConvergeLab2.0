@@ -304,7 +304,7 @@ def cmd_report(a) -> int:
 
 def cmd_dashboard(a) -> int:
     from ..dashboard.static import build_dashboard
-    out = build_dashboard(a.results, a.db, a.out)
+    out = build_dashboard(a.results, a.db, a.out, back_link=a.back_link)
     print(f"dashboard written to {out} (static file, open it locally in a browser)")
     return 0
 
@@ -404,6 +404,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--results", default="results/benchmark_results.json")
     s.add_argument("--db", default="work/benchmark/convergelab.sqlite")
     s.add_argument("--out", default="results/dashboard.html")
+    s.add_argument("--back-link", help="optional URL of a home page, shown as a link at the top (website copies)")
     s.set_defaults(func=cmd_dashboard)
 
     s = sub.add_parser("export", help="export a database table to CSV")

@@ -33,3 +33,16 @@ tints, always with the state written out, so colour is never the only cue. Light
 dark themes follow the OS setting; the toggle overrides it.
 
 The CLI and the Python API do not depend on the dashboard.
+
+## Website copies
+
+The project website (`docs/index.html`, served by GitHub Pages from the `docs/`
+folder) links to copies of both dashboards with a link back to the home page:
+
+```bash
+convergelab dashboard --results results/benchmark_results.json --db work/benchmark/convergelab.sqlite --out docs/app/experiment-1.html --back-link ../
+```
+
+```bash
+convergelab dashboard --results results/exp2/benchmark_results.json --db work/exp2/convergelab.sqlite --out docs/app/experiment-2.html --back-link ../
+```

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConvergeLab: recover failed nonlinear FE runs, physics frozen</title>
+<meta name="description" content="Open-source, local Python toolkit that reads why a nonlinear finite-element run failed, proposes a purely numerical fix with the physics frozen, and accepts the result only if it passes verification. CalculiX adapter.">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--bg2:#f6f7f9;--card:#ffffff;--text:#16181d;--muted:#5b6270;--line:#e3e6ea;
+ --accent:#1f6feb;--accent-ink:#ffffff;--code:#0f141b;--code-text:#d6dde6;--ok:#17672e;--ok-bg:#e3f4e8;--bad:#a4261c;--bad-bg:#fbe9e7;
+ --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b0d10;--bg2:#111419;--card:#14181e;--text:#e9edf2;--muted:#9aa4b2;
+ --line:#262c35;--accent:#4c8dff;--accent-ink:#0b0d10;--code:#0a0d12;--code-text:#d6dde6;--ok:#7fe0a0;--ok-bg:#133a21;--bad:#ffa49c;--bad-bg:#40191a;
+ --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:58px}
+nav .brand{font-weight:700;color:var(--text);text-decoration:none;font-size:17px;margin-right:auto;display:flex;align-items:center;gap:9px}
+nav .brand i{display:inline-block;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--accent),#00a888)}
+nav a.l{color:var(--muted);text-decoration:none;font-size:14px} nav a.l:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:9px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--card)}
+.btn:hover{border-color:var(--muted)} .btn.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} .btn.p:hover{filter:brightness(1.08)}
+nav .btn{padding:6px 12px;font-size:14px}
+header.hero{padding:72px 0 40px;text-align:center}
+.eyebrow{display:inline-block;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-bottom:18px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.02em;margin:0 auto 18px;max-width:860px}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:760px;margin:0 auto 28px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.demo{margin:44px auto 0;max-width:960px;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#0f141b}
+.demo img{display:block;width:100%;height:auto}
+.cap{font-size:13px;color:var(--muted);text-align:center;margin:12px auto 0;max-width:760px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+section.alt{background:var(--bg2)}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.01em;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 32px;max-width:760px}
+.grid{display:grid;gap:16px}
+.g5{grid-template-columns:repeat(5,1fr)} .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.g5{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:1fr}}
+@media (max-width:640px){.g5,.g2{grid-template-columns:1fr} nav a.l{display:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:6px 0 6px;font-size:16px} .card p{margin:0;color:var(--muted);font-size:14.5px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--accent)}
+.never{list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+@media (max-width:760px){.never{grid-template-columns:1fr}}
+.never li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 44px;position:relative;font-size:15px}
+.never li::before{content:"";position:absolute;left:14px;top:14px;width:18px;height:18px;border-radius:50%;background:var(--bad-bg)}
+.never li::after{content:"\00d7";position:absolute;left:14px;top:12px;width:18px;text-align:center;color:var(--bad);font-weight:700;font-size:16px}
+.never li span{display:block;color:var(--muted);font-size:13.5px}
+.shot{display:block;text-decoration:none;color:inherit;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);transition:transform .15s}
+.shot:hover{transform:translateY(-2px)}
+.shot img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+.shot div{padding:14px 16px} .shot b{display:block} .shot span{color:var(--muted);font-size:14px}
+.steps{counter-reset:s;display:grid;gap:18px}
+.step{display:grid;grid-template-columns:36px 1fr;gap:14px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
+.step h3{margin:4px 0 6px;font-size:16px} .step p{margin:0 0 8px;color:var(--muted);font-size:14.5px}
+.code{position:relative;background:var(--code);color:var(--code-text);border-radius:9px;padding:12px 44px 12px 14px;font-size:13.5px;overflow-x:auto;white-space:pre;margin:0 0 8px;border:1px solid var(--line)}
+.copy{position:absolute;top:7px;right:7px;font:12px system-ui,sans-serif;padding:4px 8px;border-radius:6px;border:1px solid #2b333d;background:#18202a;color:#c9d1d9;cursor:pointer}
+.copy:hover{background:#222c38}
+.note{font-size:14px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--bg2)} td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.verdict{margin-top:20px;font-size:16px}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--ok-bg);color:var(--ok)}
+footer{padding:36px 0 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><i></i>ConvergeLab</a>
+  <a class="l" href="#demo">Demo</a>
+  <a class="l" href="#how">How it works</a>
+  <a class="l" href="#dashboard">Dashboard</a>
+  <a class="l" href="#install">Use it</a>
+  <a class="l" href="#results">Results</a>
+  <a class="btn" href="https://github.com/Hazem-NEFZI/convergelab">GitHub</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <span class="eyebrow">Open source &middot; BSD-3-Clause &middot; runs locally &middot; experimental</span>
+  <h1>Your nonlinear FE run failed. Try to recover it without changing the physics.</h1>
+  <p class="lead">ConvergeLab reads why a run failed from its own logs, proposes a purely numerical fix,
+  runs it in a fresh directory, and accepts the result only if it passes verification.
+  One real solver adapter today: CalculiX ccx 2.21.</p>
+  <div class="cta">
+    <a class="btn p" href="app/experiment-2.html">Open the live dashboard</a>
+    <a class="btn" href="#install">Use it on your runs</a>
+    <a class="btn" href="https://github.com/Hazem-NEFZI/convergelab">View the code</a>
+  </div>
+  <div class="demo" id="demo"><img src="images/demo.gif" width="1924" height="1074"
+    alt="Terminal session: ConvergeLab analyzes a CalculiX run that stopped at 78 % of its load, recommends conservative incrementation, previews the two-line input change with the physics fingerprint unchanged, then runs it and reports a verified recovery in a new run directory."></div>
+  <p class="cap">Recorded session. Every line of output is real output of ConvergeLab and CalculiX 2.21 on a failed
+  benchmark run (<a href="https://github.com/Hazem-NEFZI/convergelab/blob/main/docs/demo/README.md">how it was recorded</a>).</p>
+</div></header>
+
+<section id="how" class="alt"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="sub">When an incremental nonlinear analysis stops (too many cutbacks, minimum increment, singular matrix,
+  crash), ConvergeLab works through five steps and records every decision with its reason.</p>
+  <div class="grid g5">
+    <div class="card"><span class="num">1</span><h3>Diagnose</h3><p>Parses the run's own logs into a failure signature: 27 documented features and an evidence-based category.</p></div>
+    <div class="card"><span class="num">2</span><h3>Propose</h3><p>Ranks numerical actions the solver can really execute, with geometry, material, loads, mesh and tolerances frozen.</p></div>
+    <div class="card"><span class="num">3</span><h3>Run safely</h3><p>Only on request, each attempt in a new read-only run directory, under a per-case budget.</p></div>
+    <div class="card"><span class="num">4</span><h3>Verify</h3><p>Converged is not enough: equilibrium, refined reference, element validity and contact must all pass.</p></div>
+    <div class="card"><span class="num">5</span><h3>Record</h3><p>Cases, attempts, signatures, checks and decisions go to a local SQLite database.</p></div>
+  </div>
+  <h2 style="margin-top:48px">What it never does automatically</h2>
+  <p class="sub">A recovery has to solve the same problem. Anything that changes it stays a manual, previewed decision.</p>
+  <ul class="never">
+    <li>Remove friction, soften materials or contact<span>changes the problem, not the numerics; preview only</span></li>
+    <li>Change the target load<span>a partial load is not a recovered result</span></li>
+    <li>Relax acceptance tolerances<span>a recovered result must meet the same criteria</span></li>
+    <li>Add artificial stabilization or switch to explicit dynamics<span>changes the physics</span></li>
+    <li>Overwrite the original input or results<span>every attempt runs in a new, read-only directory</span></li>
+    <li>Send your models or logs anywhere<span>everything stays on your disk; dry run by default</span></li>
+  </ul>
+</div></section>
+
+<section id="dashboard"><div class="wrap">
+  <h2>Explore the live dashboards</h2>
+  <p class="sub">The results of both benchmark experiments, in the same interactive dashboard the tool generates.
+  Open a case to see its decision trail: what was tried, why, at what cost, and what verification said.</p>
+  <div class="grid g2">
+    <a class="shot" href="app/experiment-2.html">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="images/dashboard-dark.png">
+      <img src="images/dashboard-light.png" width="2560" height="1468" loading="lazy" alt="Experiment 2 dashboard: tiles and charts"></picture>
+      <div><b>Experiment 2 (pre-registered)</b><span>305 cases with poorly chosen numerical settings; 43 of 48 recovery cases recoverable.</span></div></a>
+    <a class="shot" href="app/experiment-1.html">
+      <picture><source media="(prefers-color-scheme: dark)" srcset="images/cases-dark.png">
+      <img src="images/cases-light.png" width="2464" height="1400" loading="lazy" alt="Case table and decision trail of one case"></picture>
+      <div><b>Experiment 1 (primary benchmark)</b><span>168 generated compression/contact cases; only 5 of 78 recovery cases recoverable.</span></div></a>
+  </div>
+</div></section>
+
+<section id="install" class="alt"><div class="wrap">
+  <h2>Use it on your own runs</h2>
+  <p class="sub">Anyone can use, modify and redistribute ConvergeLab under the BSD-3-Clause licence. It runs on your
+  machine: there is nothing to upload and no account. Needs Python 3.10 or later; CalculiX <code>ccx</code> only to run recoveries
+  (tested with 2.21 on Linux).</p>
+  <div class="steps">
+    <div class="step"><div><h3>Install</h3><p>From GitHub, with pip:</p>
+      <pre class="code">pip install git+https://github.com/Hazem-NEFZI/convergelab.git</pre>
+      <p>CalculiX, to run recoveries (Debian/Ubuntu):</p>
+      <pre class="code">sudo apt-get install -y calculix-ccx</pre></div></div>
+    <div class="step"><div><h3>Diagnose a failed run</h3><p>Point it at the CalculiX run directory (with the <code>.sta</code>, <code>.cvg</code>, <code>.dat</code> and stdout files):</p>
+      <pre class="code">convergelab analyze path/to/failed_run</pre></div></div>
+    <div class="step"><div><h3>Get a recommendation and see the exact change</h3><p>Nothing is executed:</p>
+      <pre class="code">convergelab recommend path/to/failed_run --deck model.inp</pre>
+      <pre class="code">convergelab preview model.inp --action inc_conservative</pre></div></div>
+    <div class="step"><div><h3>Run the recovery loop</h3><p>Dry run by default; add <code>--execute</code> to run CalculiX in new run directories under the budget:</p>
+      <pre class="code">convergelab recover model.inp --baseline-run path/to/failed_run --execute</pre></div></div>
+  </div>
+  <p class="note">Another solver? Export its logs to the documented <code>convergelab-log-v1</code> format to use <code>analyze</code>
+  and <code>recommend</code> (advice only), or write an adapter from the template. Without benchmark reference checks, a converged
+  result of your own model is reported as <em>converged, verification incomplete</em> and handed back to you to judge.
+  See the <a href="https://github.com/Hazem-NEFZI/convergelab#use">full usage guide</a>.</p>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <h2>Results, reported as measured</h2>
+  <p class="sub">Two experiments on generated 2D compression/contact models solved with CalculiX. Policies:
+  A fixed sequence, B evidence rules, C history-guided ranking; the oracle knows every outcome in advance (upper bound).</p>
+  <table>
+    <thead><tr><th></th><th class="n">experiment 1</th><th class="n">experiment 2</th></tr></thead>
+    <tbody>
+      <tr><td>Benchmark cases</td><td class="n">168</td><td class="n">305</td></tr>
+      <tr><td>Recovery cases (did not converge, or rejected by verification)</td><td class="n">78</td><td class="n">48</td></tr>
+      <tr><td>Recoverable by any numerical action</td><td class="n">5</td><td class="n">43</td></tr>
+      <tr><td>Verified recoveries, A / B / C / oracle</td><td class="n">5 / 5 / 5 / 5</td><td class="n">43 / 43 / 43 / 43</td></tr>
+      <tr><td>Total CPU-s, A / B / C / oracle</td><td class="n">1376 / 1310 / 1376 / 14</td><td class="n">140 / 175 / 140 / 108</td></tr>
+      <tr><td>Converged runs rejected by verification (as submitted)</td><td class="n">9 of 99</td><td class="n">4 of 261</td></tr>
+    </tbody>
+  </table>
+  <p class="verdict"><b>Plainly:</b> the signature-guided policies never recovered more cases than the fixed sequence, because one
+  conservative incrementation action recovered every case that any action could recover. The value measured here is in
+  <b>verification</b> (rejecting &ldquo;converged&rdquo; but wrong results) and in <b>knowing when to stop</b>: in experiment 1,
+  policy A spends 1362 of its 1376 CPU-s on cases that no action can recover.</p>
+  <p class="note">Scope: illustrative materials on 2D benchmark models; no industrial model and no industrial data. Nothing here shows
+  that the workflow helps on real industrial models. ConvergeLab applies known ideas (algorithm selection, nearest neighbours with
+  abstention, budgeted retries) and is not presented as a new scientific method.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <span>ConvergeLab &middot; BSD-3-Clause &middot; &copy; 2026 the ConvergeLab authors</span>
+  <span><a href="https://github.com/Hazem-NEFZI/convergelab">Source code</a> &middot;
+  <a href="https://github.com/Hazem-NEFZI/convergelab/tree/main/docs">Documentation</a> &middot;
+  <a href="https://github.com/Hazem-NEFZI/convergelab/issues">Issues</a></span>
+</div></footer>
+
+<script>
+document.querySelectorAll("pre.code").forEach(function (pre) {
+  var b = document.createElement("button"); b.className = "copy"; b.type = "button"; b.textContent = "Copy";
+  b.addEventListener("click", function () {
+    var text = pre.firstChild.textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+      b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500);
+    }, function () { b.textContent = "Select and copy"; });
+  });
+  pre.appendChild(b);
+});
+</script>
+</body>
+</html>
