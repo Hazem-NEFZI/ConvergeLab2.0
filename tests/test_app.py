@@ -182,6 +182,20 @@ def test_check_and_triage_a_folder(app, tmp_path):
     assert st == 400 and "no such directory" in err["error"]
 
 
+def test_folder_too_large_is_refused_not_truncated(app, tmp_path, monkeypatch):
+    from convergelab.predict import service
+    monkeypatch.setattr(service, "BATCH_LIMIT", 2)
+    good = open(os.path.join(FIX, "converged_block", "job.inp"), encoding="latin-1").read()
+    for n in ("a", "b"):
+        (tmp_path / f"{n}.inp").write_text(good)
+    (tmp_path / "part.inp").write_text(good[:good.index("*STEP")])  # 3 files found, 2 of them decks
+    (tmp_path / "c.inp").write_text("*INCLUDE, INPUT=part.inp\n" + good[good.index("*STEP"):])
+    st, _, err = call(app, "POST", "/api/check_folder", {"path": str(tmp_path)})
+    assert st == 400 and "more than 2 decks" in err["error"]
+    st, _, err = call(app, "POST", "/api/diagnose_folder", {"path": FIX})
+    assert st == 400 and "more than 2 runs" in err["error"]
+
+
 def test_preview_shows_a_diff_and_never_writes(app):
     _, _, made = call(app, "POST", "/api/examples", {"id": "block_direct"})
     before = open(made["deck_path"]).read()

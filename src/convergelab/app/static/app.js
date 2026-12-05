@@ -1264,7 +1264,8 @@
     });
     window.addEventListener('hashchange', route);
     route();
-    refreshStatus().then(() => { if (S.view === 'overview' || S.view === 'run') render(); });
+    // the held-out tags on the scores come with the status: redraw views that show them
+    refreshStatus().then(() => { if (S.view === 'overview' || S.view === 'run' || (S.view === 'check' && S.check.res) || (S.view === 'diagnose' && S.diag.res)) render(); });
   }
   boot();
 })();

@@ -287,17 +287,27 @@ def describe_feature(name: str) -> str:
 BATCH_LIMIT = 2000
 
 
-def expand_decks(paths: List[str]) -> Tuple[List[str], List[str]]:
-    """Deck files from files and folders (folders: every *.inp below them, sorted).
+def _walk(top: str):
+    """os.walk in sorted order, without hidden directories (.git, .cache, ...)."""
+    for root, dirs, files in os.walk(top):
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+        yield root, sorted(files)
+
+
+def expand_decks(paths: List[str], limit: Optional[int] = None) -> Tuple[List[str], List[str]]:
+    """Deck files from files and folders (folders: every *.inp below them, sorted; hidden folders skipped).
 
     Files that another deck of the set pulls in with *INCLUDE are not checked on their
-    own: they are fragments, not decks.  Returns (decks, skipped include files)."""
+    own: they are fragments, not decks.  With ``limit``, the search stops once more than
+    ``limit`` files are found (the caller reports the folder as too large).
+    Returns (decks, skipped include files)."""
     found: List[str] = []
     for p in paths:
         if os.path.isdir(p):
-            for root, dirs, files in os.walk(p):
-                dirs.sort()
-                found += [os.path.join(root, f) for f in sorted(files) if f.lower().endswith(".inp")]
+            for root, files in _walk(p):
+                found += [os.path.join(root, f) for f in files if f.lower().endswith(".inp")]
+                if limit is not None and len(found) > limit:
+                    break
         elif os.path.isfile(p):
             found.append(p)
         else:
@@ -338,16 +348,18 @@ def sort_check_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return sorted(rows, key=lambda r: (CHECK_ORDER.get(r["verdict"], 5), -(r["risk"] or 0), r["deck"]))
 
 
-def expand_runs(paths: List[str]) -> List[Tuple[str, str]]:
+def expand_runs(paths: List[str], limit: Optional[int] = None) -> List[Tuple[str, str]]:
     """(run directory, job) pairs: every directory at or below the given ones that holds a *.sta file
-    (one pair per job when a directory holds several)."""
+    (one pair per job when a directory holds several; hidden folders skipped).  With ``limit``, the
+    search stops once more than ``limit`` runs are found."""
     out: List[Tuple[str, str]] = []
     for p in paths:
         if not os.path.isdir(p):
             raise NotADirectoryError(p)
-        for root, dirs, files in os.walk(p):
-            dirs.sort()
-            out += [(root, f[:-4]) for f in sorted(files) if f.lower().endswith(".sta")]
+        for root, files in _walk(p):
+            out += [(root, f[:-4]) for f in files if f.lower().endswith(".sta")]
+            if limit is not None and len(out) > limit:
+                break
     return list(dict.fromkeys((os.path.abspath(r), j) for r, j in out))
 
 

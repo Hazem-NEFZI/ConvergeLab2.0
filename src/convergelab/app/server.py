@@ -380,9 +380,9 @@ class App:
     def check_folder(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """Every deck below a folder, riskiest first (files included by another deck are skipped)."""
         folder = _path(body.get("path"), "folder", kind="dir")
-        decks, skipped = service.expand_decks([folder])
-        if len(decks) > service.BATCH_LIMIT:
-            raise ApiError(400, f"{len(decks)} decks below {folder}: more than {service.BATCH_LIMIT}; "
+        decks, skipped = service.expand_decks([folder], limit=service.BATCH_LIMIT)
+        if len(decks) + len(skipped) > service.BATCH_LIMIT:  # the search stopped early: never show a partial list
+            raise ApiError(400, f"more than {service.BATCH_LIMIT} decks below {folder}: "
                                 f"choose a smaller folder or use the command line (convergelab check)")
         rows = service.sort_check_rows([service.check_row(d, self.bundle) for d in decks])
         for r in rows:
@@ -392,9 +392,9 @@ class App:
     def diagnose_folder(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """Every CalculiX run below a folder: failed runs first, the most recoverable at the top."""
         folder = _path(body.get("path"), "folder", kind="dir")
-        runs = service.expand_runs([folder])
+        runs = service.expand_runs([folder], limit=service.BATCH_LIMIT)
         if len(runs) > service.BATCH_LIMIT:
-            raise ApiError(400, f"{len(runs)} runs below {folder}: more than {service.BATCH_LIMIT}; "
+            raise ApiError(400, f"more than {service.BATCH_LIMIT} runs below {folder}: "
                                 f"choose a smaller folder or use the command line (convergelab diagnose)")
         rows = service.sort_run_rows([service.diagnose_row(rd, job, self.bundle) for rd, job in runs])
         for r in rows:

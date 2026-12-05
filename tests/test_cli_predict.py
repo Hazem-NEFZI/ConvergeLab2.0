@@ -52,6 +52,8 @@ def test_check_a_folder_of_decks_with_csv(tmp_path, capsys):
     (sub / "part.inp").write_text(good[:i])
     (sub / "c_main.inp").write_text("*INCLUDE, INPUT=part.inp\n" + good[i:])
     (tmp_path / "notes.inp").write_text("not a deck\n")
+    (tmp_path / ".snapshots").mkdir()  # hidden folders (.git, backups, ...) are not searched
+    (tmp_path / ".snapshots" / "old.inp").write_text(good)
     out_csv = tmp_path / "summary.csv"
     rc, out = run(capsys, "check", str(tmp_path), "--csv", str(out_csv))
     assert rc == 0 and "4 deck(s)" in out and "skipped because another deck includes them: sub/part.inp" in out
