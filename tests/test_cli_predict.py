@@ -38,6 +38,57 @@ def test_check_strict_fails_on_an_error_rule(tmp_path, capsys):
     assert rc == 1
 
 
+def test_check_a_folder_of_decks_with_csv(tmp_path, capsys):
+    import csv
+    import re
+    good = open(os.path.join(FIX, "converged_block", "job.inp"), encoding="latin-1").read()
+    (tmp_path / "a_good.inp").write_text(good)
+    capped = re.sub(r"\*STATIC[^\n]*\n[^\n]*\n", "*STATIC,DIRECT\n0.005,1.\n", good, count=1)
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    (sub / "b_capped.inp").write_text(capped)
+    # a deck that pulls its model in with *INCLUDE: the fragment is not checked on its own
+    i = good.index("*STEP")
+    (sub / "part.inp").write_text(good[:i])
+    (sub / "c_main.inp").write_text("*INCLUDE, INPUT=part.inp\n" + good[i:])
+    (tmp_path / "notes.inp").write_text("not a deck\n")
+    out_csv = tmp_path / "summary.csv"
+    rc, out = run(capsys, "check", str(tmp_path), "--csv", str(out_csv))
+    assert rc == 0 and "4 deck(s)" in out and "skipped because another deck includes them: sub/part.inp" in out
+    rows = {os.path.basename(r["deck"]): r for r in csv.DictReader(open(out_csv))}
+    assert set(rows) == {"a_good.inp", "b_capped.inp", "c_main.inp", "notes.inp"}
+    assert rows["b_capped.inp"]["verdict"] == "error" and int(rows["b_capped.inp"]["errors"]) >= 1
+    assert rows["notes.inp"]["verdict"] == "info"  # not a static deck: reported as not checked, never "ok"
+    assert rows["c_main.inp"]["risk"] and rows["c_main.inp"]["verdict"] != "info"
+    # riskiest first: the error deck is listed before the others
+    assert out.index("b_capped.inp") < out.index("a_good.inp")
+    rc, out = run(capsys, "check", str(tmp_path), "--json")
+    assert rc == 0 and len(json.loads(out)["decks"]) == 4
+    rc, _ = run(capsys, "check", str(tmp_path), "--strict")
+    assert rc == 1
+
+
+def test_diagnose_a_folder_of_runs_with_csv(tmp_path, capsys):
+    import csv
+    out_csv = tmp_path / "runs.csv"
+    rc, out = run(capsys, "diagnose", FIX, "--csv", str(out_csv))
+    assert rc == 0 and "DIAGNOSIS of" in out
+    rows = {os.path.basename(r["run_dir"]): r for r in csv.DictReader(open(out_csv))}
+    assert rows["increment_below_minimum"]["state"] == "failed"
+    assert rows["increment_below_minimum"]["category"] == "physical_instability_suspected"
+    assert rows["converged_block"]["state"] == "converged" and not rows["converged_block"]["recoverability"]
+    failed = [r for r in rows.values() if r["state"] == "failed"]
+    assert failed and all(r["recoverability"] and r["policy_B_next"] for r in failed)
+    # failed runs come first, the most recoverable at the top
+    lines = [ln for ln in out.splitlines() if ln.startswith("   ") and ln.split()[0] != "-"]
+    scores = [float(ln.split()[0]) for ln in lines]
+    assert scores == sorted(scores, reverse=True)
+    rc, out = run(capsys, "diagnose", FAILED, os.path.join(FIX, "converged_block"), "--json")
+    assert rc == 0 and len(json.loads(out)["runs"]) == 2
+    with pytest.raises(SystemExit, match="single run"):
+        main(["diagnose", FIX, "--job", "job"])
+
+
 def test_diagnose_text_and_json(capsys):
     rc, out = run(capsys, "diagnose", FAILED)
     assert rc == 0 and "did not converge" in out and "recoverability score" in out

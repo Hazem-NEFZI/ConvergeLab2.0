@@ -8,6 +8,7 @@
   const NS = 'http://www.w3.org/2000/svg';
 
   const S = {
+    folders: { check: { path: '', busy: false, res: null, err: null }, diag: { path: '', busy: false, res: null, err: null } },
     token: null, status: null, statusErr: null, view: 'overview',
     check: { path: '', busy: false, res: null, err: null, step: null, examples: null },
     diag: { runDir: '', deck: '', job: '', busy: false, res: null, err: null, runs: null },
@@ -41,6 +42,15 @@
     baseline_recoverability_category: 'recovery rate per failure category',
   };
   const POLICY_NAMES = { A: 'Fixed sequence (A)', B: 'Rule-based (B)', D: 'Learned ranking (D)' };
+  const POLICY_LONG = { A_fixed_sequence: 'A · fixed sequence', B_rules: 'B · rules', C_history_knn: 'C · nearest past cases',
+    D_learned: 'D · learned ranking', oracle_upper_bound: 'oracle (upper bound)' };
+  // held-out verdict level -> [tag level, sentence label, short label]
+  const EVID = {
+    better: ['ok', 'Held-out test: better than every baseline', 'better'],
+    not_shown: ['warning', 'Held-out test: not shown better than its baselines', 'not shown better'],
+    worse: ['error', 'Held-out test: worse than a baseline', 'worse'],
+    pending: ['info', 'Held-out test of this version: pending', 'pending'],
+  };
 
   // ------------------------------------------------------------------ DOM helpers
   function h(tag, attrs) {
@@ -75,7 +85,7 @@
   }
   const fmt = (x, d) => (x == null || !isFinite(x)) ? '–' : Number(x).toFixed(d == null ? 2 : d);
   const pct = x => (x == null || !isFinite(x)) ? '–' : (Math.round(x * 1000) / 10).toFixed(x >= 0.995 || x < 0.005 ? 1 : 0) + ' %';
-  const signed = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2);
+  const signed = (x, d) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d == null ? 2 : d);
   function fmtVal(v) {
     if (v == null) return 'missing';
     if (typeof v !== 'number') return String(v);
@@ -387,7 +397,19 @@
   }
   const bandLevel = b => ({ 's-good': 'good', 's-warn': 'warning', 's-serious': 'serious', 's-crit': 'crit' })[b[0]] || 'none';
 
-  function scoreHero(title, a, band, caption) {
+  function evidenceOf(name) { return (S.status && S.status.evidence && S.status.evidence[name]) || null; }
+  function verdictTag(v) { const E = EVID[(v || {}).level] || EVID.pending; return tag(E[0], E[2]); }
+  function evidenceLine(name) {
+    const ev = evidenceOf(name);
+    if (!ev) return null;
+    const E = EVID[ev.level] || EVID.pending;
+    const where = ev.experiment ? `${ev.experiment}: ` : '';
+    const caution = ev.level === 'not_shown' || ev.level === 'worse' ? ' Treat this score as a rough indication.' : '';
+    return h('div', { class: 'evline small' }, tag(E[0], E[1]),
+      h('span', { class: 'muted' }, ev.level === 'pending' ? 'No held-out test of these exact model files yet; the score is backed by cross-validation only.' : where + ev.text + '.' + caution),
+      h('a', { href: '#/models' }, 'evidence'));
+  }
+  function scoreHero(title, a, band, caption, model) {
     const p = a ? a.score : null;
     const oor = (a && a.out_of_training_range) || [];
     return h('div', { class: 'card' },
@@ -395,6 +417,7 @@
       h('div', { class: 'row' }, h('div', { class: 'hero-num' }, p == null ? '–' : pct(p)), tag(bandLevel(band), band[1])),
       meter(p, band),
       h('div', { class: 'hero-cap' }, caption),
+      model ? evidenceLine(model) : null,
       a && a.reliability ? h('p', { class: 'small', style: null }, h('b', null, 'Inputs: '), a.reliability) : null,
       oor.length ? h('details', null, h('summary', null, `${oor.length} input(s) outside the training range`),
         h('div', { class: 'tablewrap' }, h('table', { class: 't' },
@@ -472,7 +495,9 @@
       h('dt', null, 'Solver'), h('dd', null, st.solver.available ? `CalculiX ${st.solver.version || '(version unknown)'} at ${st.solver.executable}` : 'ccx not found on PATH: checks and diagnosis of existing runs work; running does not'),
       h('dt', null, 'Solver runs'), h('dd', null, st.allow_execute ? 'allowed after you confirm in the page' : 'disabled (--no-execute)'),
       h('dt', null, 'Run directories'), h('dd', { class: 'mono small' }, st.runs_root),
-      h('dt', null, 'Held-out evaluation'), h('dd', null, st.holdout_available ? 'available (see Models)' : 'pending: the models were frozen before the held-out experiment was scored')) : h('p', null, spinner(), ' contacting the local server…');
+      h('dt', null, 'Held-out tests'), h('dd', null, st.evidence ? h('div', { class: 'evlist' }, Object.keys(MODEL_INFO).filter(n => st.evidence[n]).map(n =>
+        h('div', { class: 'row' }, verdictTag(st.evidence[n]), h('span', null, MODEL_INFO[n][0]),
+          st.evidence[n].experiment ? h('span', { class: 'small muted' }, st.evidence[n].experiment) : null))) : '–')) : h('p', null, spinner(), ' contacting the local server…');
     return h('div', { class: 'stack' },
       header('Predict, diagnose and recover nonlinear CalculiX runs',
         'Everything runs on this computer. The scores come from models trained on synthetic contact-compression benchmarks; each one says which inputs drove it and when your case lies outside what the models have seen.'),
@@ -489,6 +514,166 @@
             h('li', null, 'Each score lists the inputs that pushed it up or down, and flags inputs outside the training range (treat those scores as rough).'),
             h('li', null, 'Recovery changes only numerical settings: incrementation, Newton controls, line search, linear solver. Friction, materials, loads, tolerances, stabilization and the analysis type are never changed.'),
             h('li', null, 'A recovered run counts only if it converges and passes verification.')))));
+  }
+
+  // ---------------- reports (saved locally through a Blob URL; nothing leaves the computer)
+  function saveFile(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = h('a', { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  const stem = p => base(p).replace(/\.[A-Za-z0-9]+$/, '').replace(/[^A-Za-z0-9._-]/g, '_') || 'report';
+  const mdEsc = t => String(t == null ? '' : t).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+  function evidenceMd(name) {
+    const ev = evidenceOf(name);
+    if (!ev) return [];
+    return [`Held-out status of this model: **${(EVID[ev.level] || EVID.pending)[2]}**` + (ev.experiment ? ` (${ev.experiment})` : '') + ` — ${ev.text}.`];
+  }
+  function driversMd(expl) {
+    const rows = (expl || []).slice(0, 8);
+    if (!rows.length) return [];
+    return ['', '| input | value | contribution (log-odds) |', '|---|---:|---:|'].concat(
+      rows.map(d => `| ${mdEsc(d.description || d.feature)} | ${fmtVal(d.value)} | ${signed(d.contribution)} |`));
+  }
+  function stamp() {
+    const st = S.status || {};
+    return [`_ConvergeLab ${st.version || ''} · models: ${st.models_dir || ''} · ${new Date().toISOString().replace('T', ' ').slice(0, 19)} UTC._`,
+      '', '_Scores are model outputs calibrated on synthetic benchmark runs, not guarantees._'];
+  }
+  function checkReportMd(r) {
+    const L = [`# Pre-flight check: ${r.deck}`, '', ...stamp(), '', `**Verdict (${r.verdict.level}):** ${r.verdict.text}`, ''];
+    L.push(`Deck: \`${r.deck_path || r.deck}\` (${r.n_lines} lines, ${(r.steps || []).length} step(s))`, '', '## Rule checks', '');
+    if (!(r.rules || []).length) L.push('No rule fired.');
+    (r.rules || []).forEach(ru => {
+      L.push(`- **${ru.level}** · ${ru.title}` + (ru.step != null ? ` (step ${ru.step})` : ''));
+      if (ru.evidence) L.push(`  - evidence: ${ru.evidence}`);
+      if (ru.why) L.push(`  - why: ${ru.why}`);
+      if (ru.suggested_action) L.push(`  - suggested numerical change: ${ru.suggested_action_title || ru.suggested_action} (\`convergelab preview <deck> --action ${ru.suggested_action}\`)`);
+    });
+    (r.steps || []).forEach(st => {
+      if (!st.risk) return;
+      L.push('', `## Failure-risk score, step ${st.step}: ${fmt(st.risk.score, 3)} (${riskBand(st.risk.score)[1]})`, '');
+      L.push(...evidenceMd('preflight_risk'));
+      if (st.risk.reliability) L.push('', `Inputs: ${st.risk.reliability}`);
+      L.push(...driversMd(st.risk.explanation));
+      const oor = st.risk.out_of_training_range || [];
+      if (oor.length) L.push('', `${oor.length} input(s) outside the training range: ` + oor.map(o => `${o.feature} = ${fmtVal(o.value)} (training ${fmtVal(o.training_min)} … ${fmtVal(o.training_max)})`).join('; ') + '.');
+    });
+    if ((r.warnings || []).length) L.push('', '## Parser notes', '', ...r.warnings.map(w => `- ${w}`));
+    return L.join('\n') + '\n';
+  }
+  function diagReportMd(r) {
+    const tl = r.timeline || {};
+    const L = [`# Diagnosis: ${r.job} in ${base(r.run_dir)}`, '', ...stamp(), ''];
+    L.push(r.converged ? '**The run converged.**' : `**The run did not converge.** Category: **${String(r.category || 'unknown').replace(/_/g, ' ')}** (evidence from the logs, not proof of a physical cause).`);
+    if (r.terminal_message) L.push('', `Last solver message: \`${r.terminal_message}\``);
+    const ev = Array.isArray(r.category_evidence) ? r.category_evidence : r.category_evidence ? [typeof r.category_evidence === 'string' ? r.category_evidence : JSON.stringify(r.category_evidence)] : [];
+    if (ev.length) L.push('', ...ev.map(e => `- ${e}`));
+    L.push('', `Increments converged: ${r.increments_converged ?? '–'} · increment attempts: ${r.increment_attempts ?? '–'} · cut-backs: ${tl.cutbacks ?? '–'} · Newton iterations: ${r.newton_iterations ?? '–'}`);
+    if (!r.converged && r.recoverability) {
+      L.push('', `## Chance of recovery: ${fmt(r.recoverability.score, 3)} (${recBand(r.recoverability.score)[1]})`, '', ...evidenceMd('recoverability'));
+      L.push(...driversMd(r.recoverability.explanation));
+    }
+    const dec = r.decisions || {};
+    if (Object.keys(dec).length) {
+      L.push('', '## Next step proposed by each policy', '', '| policy | next step | why |', '|---|---|---|');
+      ['B', 'D', 'A'].filter(k => dec[k]).forEach(k => {
+        const x = dec[k];
+        L.push(`| ${POLICY_NAMES[k]} | ${x.action_id ? mdEsc(x.title || x.action_id) : 'stop' + (x.abstained ? ' (abstained)' : '')} | ${mdEsc(typeof x.why === 'string' ? x.why : JSON.stringify(x.why || ''))} |`);
+      });
+    }
+    if ((r.action_scores || []).length) {
+      L.push('', '## Numerical changes ranked by success score', '', ...evidenceMd('action_success'), '', '| change | success score | typical cost (CPU-s) | applicable |', '|---|---:|---:|---|');
+      r.action_scores.forEach(a => L.push(`| ${mdEsc(a.title)} | ${fmt(a.score, 3)} | ${fmt(a.median_cost_s, 1)} | ${a.supported ? 'yes' : 'no'} |`));
+    }
+    if ((tl.points || []).length) {
+      L.push('', '## Early warning', '', ...evidenceMd('early_warning'), '',
+        tl.first_alarm_at_iterations ? `First alarm after ${tl.first_alarm_at_iterations} of ${tl.iterations} Newton iterations (threshold ${fmt(tl.threshold, 3)}).` : `No alarm (threshold ${fmt(tl.threshold, 3)}).`,
+        '', '| Newton iterations | score |', '|---:|---:|', ...tl.points.map(p => `| ${p.iterations} | ${fmt(p.score, 3)} |`));
+    }
+    L.push('', `Run directory: \`${r.run_dir}\` · input deck: \`${r.deck || 'not found'}\``);
+    return L.join('\n') + '\n';
+  }
+  function reportButtons(prefix, r, md) {
+    return h('div', { class: 'row' }, h('span', { class: 'small muted' }, 'Save:'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => saveFile(prefix + '.md', md(r), 'text/markdown') }, 'Report (.md)'),
+      h('button', { class: 'btn small', type: 'button', onclick: () => saveFile(prefix + '.json', JSON.stringify(r, null, 1), 'application/json') }, 'Data (.json)'));
+  }
+
+  // ---------------- folders: check every deck, or triage every run, below a folder
+  const csvEsc = v => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  function rowsCsv(rows, cols) { return [cols.join(',')].concat(rows.map(r => cols.map(c => csvEsc(r[c])).join(','))).join('\n') + '\n'; }
+  async function runFolder(kind) {
+    const f = S.folders[kind];
+    if (!f.path.trim()) { f.err = 'Give the path of a folder on this computer.'; renderInto('folder-' + kind, folderContent(kind)); return; }
+    f.busy = true; f.err = null; f.res = null; renderInto('folder-' + kind, folderContent(kind));
+    try { f.res = await api('POST', kind === 'check' ? '/api/check_folder' : '/api/diagnose_folder', { path: f.path }); f.path = f.res.folder; }
+    catch (e) { f.err = e.message; }
+    f.busy = false; renderInto('folder-' + kind, folderContent(kind));
+  }
+  const VERDICT_TAG = { error: ['error', 'error'], unreadable: ['error', 'unreadable'], warning: ['warning', 'review'], info: ['info', 'not checked'], ok: ['ok', 'ok'] };
+  function folderTable(kind, res) {
+    const rows = res.rows || [];
+    if (!rows.length) return h('p', { class: 'muted small' }, kind === 'check' ? 'No .inp file found below this folder.' : 'No CalculiX run (.sta file) found below this folder.');
+    if (kind === 'check') {
+      const n = k => rows.filter(r => r.verdict === k).length;
+      return h('div', { class: 'stack-s' },
+        h('p', { class: 'small' }, `${rows.length} deck(s): ${n('error')} with errors, ${n('warning')} to review, ${n('ok')} without findings` +
+          (n('info') ? `, ${n('info')} not checked (no static step)` : '') + (n('unreadable') ? `, ${n('unreadable')} unreadable` : '') + '. Riskiest first; click a deck for its full check.'),
+        h('div', { class: 'tablewrap' }, h('table', { class: 't clickable' },
+          h('thead', null, h('tr', null, h('th', null, 'verdict'), h('th', { class: 'num' }, 'risk'), h('th', { class: 'num' }, 'errors'),
+            h('th', { class: 'num' }, 'warnings'), h('th', { class: 'num', title: 'inputs outside the training range' }, 'outside'), h('th', null, 'deck'))),
+          h('tbody', null, rows.map(r => h('tr', { tabindex: '0', title: 'Open the full check of ' + r.name,
+            onclick: () => { S.check.path = r.deck; doCheck({ path: r.deck }); window.scrollTo(0, 0); },
+            onkeydown: e => { if (e.key === 'Enter') { S.check.path = r.deck; doCheck({ path: r.deck }); window.scrollTo(0, 0); } } },
+            h('td', null, tag.apply(null, VERDICT_TAG[r.verdict] || ['info', r.verdict])),
+            h('td', { class: 'num' }, r.risk == null ? '–' : pct(r.risk)),
+            h('td', { class: 'num' }, r.errors == null ? '–' : String(r.errors)), h('td', { class: 'num' }, r.warnings == null ? '–' : String(r.warnings)),
+            h('td', { class: 'num' }, r.inputs_outside_training == null ? '–' : String(r.inputs_outside_training)),
+            h('td', null, h('div', { class: 'mono small' }, r.name), r.first_finding ? h('div', { class: 'small muted' }, r.first_finding) : null)))))),
+        (res.skipped_include_files || []).length ? h('p', { class: 'small muted' }, `Skipped (included by another deck): ${res.skipped_include_files.join(', ')}`) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => saveFile('deck_check.csv',
+          rowsCsv(rows, ['name', 'verdict', 'risk', 'errors', 'warnings', 'inputs_outside_training', 'first_finding', 'deck']), 'text/csv') }, 'Save table (.csv)')));
+    }
+    const failed = rows.filter(r => r.state === 'failed').length;
+    return h('div', { class: 'stack-s' },
+      h('p', { class: 'small' }, `${rows.length} run(s): ${failed} failed, ${rows.filter(r => r.state === 'converged').length} converged` +
+        (rows.some(r => r.state === 'unreadable') ? `, ${rows.filter(r => r.state === 'unreadable').length} unreadable` : '') + '. Failed runs first, the most recoverable at the top; click a run for its full diagnosis.'),
+      h('div', { class: 'tablewrap' }, h('table', { class: 't clickable' },
+        h('thead', null, h('tr', null, h('th', null, 'state'), h('th', { class: 'num' }, 'recovery'), h('th', null, 'category'),
+          h('th', null, 'policy B next'), h('th', null, 'policy D next'), h('th', null, 'run'))),
+        h('tbody', null, rows.map(r => {
+          const open = () => { Object.assign(S.diag, { runDir: r.run_dir, job: r.job, deck: '' }); doDiagnose(); window.scrollTo(0, 0); };
+          return h('tr', { tabindex: '0', title: 'Open the full diagnosis of ' + r.name, onclick: open, onkeydown: e => { if (e.key === 'Enter') open(); } },
+            h('td', null, r.state === 'failed' ? tag('error', 'failed') : r.state === 'converged' ? tag('ok', 'converged') : tag('warning', r.state)),
+            h('td', { class: 'num' }, r.recoverability == null ? '–' : pct(r.recoverability)),
+            h('td', null, String(r.category || '–').replace(/_/g, ' ')),
+            h('td', { class: 'mono small' }, r.policy_B_next || '–'), h('td', { class: 'mono small' }, r.policy_D_next || '–'),
+            h('td', null, h('div', { class: 'mono small' }, r.name + (r.job !== 'job' ? ` (${r.job})` : '')), r.note ? h('div', { class: 'small muted' }, r.note) : null));
+        })))),
+      h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => saveFile('run_triage.csv',
+        rowsCsv(rows, ['name', 'job', 'state', 'category', 'recoverability', 'policy_B_next', 'policy_D_next', 'first_alarm_at_iterations', 'newton_iterations', 'note', 'run_dir']), 'text/csv') }, 'Save table (.csv)')));
+  }
+  function folderContent(kind) {
+    const f = S.folders[kind];
+    if (f.err) return errBox(f.err);
+    if (f.busy) return h('p', null, spinner(), kind === 'check' ? ' checking every deck…' : ' reading every run…');
+    return f.res ? folderTable(kind, f.res) : h('span');
+  }
+  function folderCard(kind) {
+    const f = S.folders[kind];
+    const id = 'folder-path-' + kind;
+    return h('details', { class: 'card', open: f.open || f.res || f.busy || f.err ? true : null, ontoggle: e => { f.open = e.target.open; } },
+      h('summary', null, kind === 'check' ? 'Check every deck in a folder' : 'Triage every run in a folder'),
+      h('div', { class: 'stack-s' },
+        h('div', { class: 'row top' },
+          h('div', { class: 'field' }, h('label', { class: 'lbl', for: id }, kind === 'check' ? 'Folder with input decks (searched recursively for .inp files)' : 'Folder with run directories (every directory with a .sta file below it)'),
+            input(id, f.path, v => { f.path = v; }, '/path/to/folder', () => runFolder(kind))),
+          h('div', null, h('label', { class: 'lbl' }, ' '), h('button', { class: 'btn', type: 'button', onclick: () => runFolder(kind) }, kind === 'check' ? 'Check folder' : 'Triage folder'))),
+        h('div', { id: 'folder-' + kind }, folderContent(kind))));
   }
 
   // ---------------- check
@@ -529,7 +714,7 @@
       c.err ? errBox(c.err) : null);
     return h('div', { class: 'stack' },
       header('Check a deck before running', 'Rules that read the numerical settings, plus a learned failure-risk score from the deck alone. Nothing is run.'),
-      form, c.res ? checkResult(c.res) : (c.busy ? null : empty('The verdict, the risk score and what drives it appear here.')));
+      form, folderCard('check'), c.res ? checkResult(c.res) : (c.busy ? null : empty('The verdict, the risk score and what drives it appear here.')));
   }
   function checkResult(r) {
     const c = S.check;
@@ -547,7 +732,7 @@
     const out = [];
     const vtext = String(v.text || '').replace(/^Review before running: /, '');
     out.push(banner(v.level === 'ok' ? 'ok' : v.level, v.level === 'ok' ? 'No problem found in the numerical settings' :
-      v.level === 'error' ? 'The deck cannot finish as written' : 'Review before running',
+      v.level === 'error' ? 'The deck cannot finish as written' : v.level === 'info' ? 'Not checked' : 'Review before running',
       vtext.charAt(0).toUpperCase() + vtext.slice(1),
       h('div', { class: 'small muted' }, `${r.deck} · ${r.n_lines} lines · ${steps.length} step(s)` + (r.uploaded ? ' · uploaded copy' : ''))));
     if (steps.length > 1) {
@@ -565,7 +750,7 @@
       : h('p', { class: 'muted' }, 'No rule fired.');
     out.push(h('div', { class: 'grid g-hero' },
       risk ? scoreHero('Failure-risk score' + (steps.length > 1 ? ` (step ${st.step})` : ''), risk, band,
-        'Estimated probability that the run as written ends without converging (calibrated on training decks; not a guarantee).')
+        'Estimated probability that the run as written ends without converging (calibrated on training decks; not a guarantee).', 'preflight_risk')
         : h('div', { class: 'card' }, h('h3', null, 'Failure-risk score'), h('p', { class: 'muted' }, 'No pre-flight model in the model directory.')),
       h('div', { class: 'card' }, h('div', { class: 'section-title' }, h('h2', null, 'Rule checks'), h('span', { class: 'muted small' }, `${rules.length} finding(s)`)), ruleList)));
     if (risk) {
@@ -579,6 +764,7 @@
       h('div', { class: 'row' }, h('h2', null, 'Next'), h('span', { class: 'spacer' }),
         h('button', { class: 'btn', type: 'button', onclick: () => { Object.assign(S.run, { deck: r.deck_path, mode: 'run' }); go('run'); } }, 'Run this deck with live early warning'),
         h('button', { class: 'btn', type: 'button', onclick: () => { Object.assign(S.run, { deck: r.deck_path, mode: 'recover', baselineRun: '' }); go('run'); } }, 'Run with automatic recovery')),
+      reportButtons('check_' + stem(r.deck), r, checkReportMd),
       extra,
       st ? h('details', null, h('summary', null, `All ${st.feature_list ? st.feature_list.length : 0} deck inputs of step ${st.step}`), featureTable(st.feature_list)) : null));
     return h('div', { class: 'stack' }, out);
@@ -623,7 +809,7 @@
       d.err ? errBox(d.err) : null);
     return h('div', { class: 'stack' },
       header('Diagnose a run', 'Reads the logs of a finished run: failure category, chance of recovery, the early-warning history, and which numerical change to try first.'),
-      form, d.res ? diagResult(d.res) : (d.busy ? null : empty('The diagnosis appears here.')));
+      form, folderCard('diag'), d.res ? diagResult(d.res) : (d.busy ? null : empty('The diagnosis appears here.')));
   }
   function decisionTable(dec) {
     const rows = ['B', 'D', 'A'].filter(k => dec && dec[k]);
@@ -657,7 +843,7 @@
       const rec = r.recoverability;
       const band = recBand(rec ? rec.score : null);
       out.push(h('div', { class: 'grid g-hero' },
-        rec ? scoreHero('Chance of recovery', rec, band, 'Estimated probability that at least one numerical-settings change gives a verified result (calibrated on training runs; not a guarantee).')
+        rec ? scoreHero('Chance of recovery', rec, band, 'Estimated probability that at least one numerical-settings change gives a verified result (calibrated on training runs; not a guarantee).', 'recoverability')
           : h('div', { class: 'card' }, h('h3', null, 'Chance of recovery'), h('p', { class: 'muted' }, 'No recoverability model.')),
         h('div', { class: 'card' }, h('h2', null, 'Next step proposed by each policy'), decisionTable(r.decisions),
           h('div', { class: 'row', style: null },
@@ -668,7 +854,8 @@
     out.push(h('div', { class: 'card' }, h('div', { class: 'section-title' }, h('h2', null, 'Early warning: what a watcher would have shown'),
       h('span', { class: 'small muted' }, tl.first_alarm_at_iterations ? `first alarm after ${tl.first_alarm_at_iterations} iterations (of ${tl.iterations})` : (tl.points && tl.points.length ? 'no alarm raised' : ''))),
       timelineChart(tl),
-      h('p', { class: 'small muted' }, 'Score at each checkpoint the run passed (8, 16, 32 … Newton iterations). Red markers are at or above the alarm threshold, set so that about 5 % of converging training runs are flagged.')));
+      h('p', { class: 'small muted' }, 'Score at each checkpoint the run passed (8, 16, 32 … Newton iterations). Red markers are at or above the alarm threshold, set so that about 5 % of converging training runs are flagged.'),
+      evidenceLine('early_warning')));
     if (r.action_scores && r.action_scores.length) {
       const next = r.decisions && r.decisions.D && r.decisions.D.action_id;
       out.push(h('div', { class: 'card' }, h('div', { class: 'section-title' }, h('h2', null, 'Ranked numerical changes'),
@@ -681,6 +868,7 @@
             (a.explanation || []).slice(0, 3).map(d => `${signed(d.contribution)}  ${d.description || d.feature}`)),
         })), { label: 'Success score per numerical change', rightPad: 130 }),
         tiedNote(r.action_scores),
+        evidenceLine('action_success'),
         r.deck ? h('div', { class: 'row small' }, h('span', { class: 'muted' }, 'Preview a change:'),
           r.action_scores.filter(a => a.supported).map(a => h('button', { class: 'btn small', type: 'button', onclick: () => openPreview(r.deck, a.action) }, a.title))) : null));
     }
@@ -695,7 +883,8 @@
         h('dt', null, 'Return code'), h('dd', null, r.return_code == null ? '–' : String(r.return_code))),
       r.note && !r.converged ? h('p', { class: 'small muted' }, r.note) : null,
       (r.parse_warnings || []).length ? h('details', null, h('summary', null, 'Parser notes'), h('ul', { class: 'small' }, r.parse_warnings.map(w => h('li', null, w)))) : null,
-      h('details', null, h('summary', null, 'Failure-signature inputs'), featureTable(r.feature_list))));
+      h('details', null, h('summary', null, 'Failure-signature inputs'), featureTable(r.feature_list)),
+      reportButtons('diagnosis_' + stem(r.job + '_' + base(r.run_dir)), r, diagReportMd)));
     return h('div', { class: 'stack' }, out);
   }
   function tiedNote(rows) {
@@ -768,6 +957,7 @@
           latest ? tag(alarmNow ? 'crit' : 'ok', alarmNow ? `alarm: ${fmt(latest.score, 2)}` : `score ${fmt(latest.score, 2)}`) : null),
         h('div', { class: 'small muted' }, `${tl.iterations} Newton iterations · ${tl.increment_attempts} increment attempts · ${tl.cutbacks} cut-backs`),
         timelineChart(tl),
+        evidenceLine('early_warning'),
         alarmNow && running ? banner('serious', 'The early warning is above its threshold', 'Runs like this one usually ended without converging in training. You can stop it now and diagnose the partial run, or let it continue.') : null));
     } else if (tl && tl.error) {
       out.push(h('p', { class: 'small muted' }, 'Early warning not available yet: ' + tl.error));
@@ -811,7 +1001,15 @@
       h('div', { class: 'row' }, lt ? tag(lt.alarm ? 'crit' : 'ok', lt.alarm ? `alarm: ${fmt(lt.score, 2)}` : `score ${fmt(lt.score, 2)}`) : null,
         h('span', { class: 'small muted' }, `${t.iterations} Newton iterations · ${t.increment_attempts} increment attempts · ${t.cutbacks} cut-backs · job ${t.job}`)),
       timelineChart(t),
+      evidenceLine('early_warning'),
       h('p', { class: 'small muted' }, 'Read-only: the app only reads the .sta and .cvg files. It cannot stop a solver it did not start; use "convergelab watch --pid" for that.'));
+  }
+  function policyDHint() {
+    const ev = evidenceOf('action_success');
+    const intro = 'The action-success model ranks the changes by score ÷ typical cost.';
+    if (!ev || ev.level === 'pending') return intro + ' Its held-out test is pending: policy B is the reference.';
+    if (ev.level === 'better') return intro + ` Its scores beat the per-change success rates on a held-out test (${ev.experiment}); see Models for how its recoveries compared with policy B.`;
+    return intro + ` On the held-out test (${ev.experiment}) its scores were ${ev.level === 'worse' ? 'worse than' : 'not shown better than'} the per-change success rates: policy B remains the reference.`;
   }
   function vRun() {
     const r = S.run, st = S.status || { allow_execute: false, solver: {} };
@@ -826,7 +1024,7 @@
         h('div', null, h('label', { class: 'lbl' }, 'Recovery policy'), h('div', { class: 'seg', role: 'group' },
           ['B', 'D', 'A'].map(k => h('button', { type: 'button', class: r.policy === k ? 'on' : null, 'aria-pressed': String(r.policy === k), onclick: () => { r.policy = k; render(); } }, POLICY_NAMES[k]))),
           h('div', { class: 'hint' }, { B: 'Rules read the failure signature and pick the matching numerical change (the reference policy).',
-            D: 'The action-success model ranks the changes by score ÷ typical cost (learned; see Models for its evidence).',
+            D: policyDHint(),
             A: 'Always tries the same changes in the same order (the simplest baseline).' }[r.policy])),
         h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'baserun' }, 'Failed run directory (optional: skips re-running the deck as written)'),
           input('baserun', r.baselineRun, v => { r.baselineRun = v; }, '/path/to/failed_run'))) :
@@ -865,13 +1063,69 @@
       kpi(fmt(cv.auc, 3), 'AUC (ranking; 0.5 = chance)'), kpi(fmt(cv.brier, 3), 'Brier score (lower is better)'),
       kpi(fmt(cv.ece, 3), 'calibration error (ECE)'), kpi(n, 'training rows / families'));
   }
-  function holdoutBlock(name, hold) {
-    const hm = hold && hold.models && hold.models[name];
-    if (!hm) return h('p', { class: 'small muted' }, 'Held-out evaluation (experiment 3, 10 new families): pending.');
-    const ci = k => hm[k + '_ci'] ? ` [${fmt(hm[k + '_ci'][0], 3)}, ${fmt(hm[k + '_ci'][1], 3)}]` : '';
-    return h('div', null, h('h3', null, 'Held-out test (experiment 3, frozen model)'),
-      h('p', { class: 'small' }, `AUC ${fmt(hm.auc, 3)}${ci('auc')} · Brier ${fmt(hm.brier, 3)}${ci('brier')} · ECE ${fmt(hm.ece, 3)} · n = ${hm.n}`),
-      hm.verdict ? h('p', { class: 'small' }, hm.verdict) : null);
+  function bestBaseline(m) {
+    const bl = Object.keys(m.baselines || {}).map(b => [b, m.baselines[b].brier, m.baselines[b].auc]).filter(x => x[1] != null);
+    bl.sort((a, b) => a[1] - b[1]);
+    return bl[0] || null;
+  }
+  function evidenceBlock(c) {
+    const ev = c.evidence || [];
+    if (!ev.length) return h('div', null, h('h3', null, 'Held-out test'), h('p', { class: 'small muted' },
+      'No held-out experiment has been run with this exact model file yet. The numbers above are development estimates.'));
+    return h('div', null, h('h3', null, 'Held-out test (new families, model frozen before the outcomes were read)'),
+      ev.map(e => {
+        const bb = bestBaseline(e);
+        return h('div', { class: 'stack-s' },
+          h('div', { class: 'row' }, verdictTag(e.verdict), h('b', null, e.title),
+            h('span', { class: 'small muted' }, `${e.n} rows · ${e.n_groups} families · ${pct(e.prevalence)} positive`)),
+          h('p', { class: 'small' }, `AUC ${fmt(e.auc, 3)} · Brier ${fmt(e.brier, 3)} · ECE ${fmt(e.ece, 3)}` +
+            (bb ? ` — best baseline (${BASELINE_NAMES[bb[0]] || bb[0]}): Brier ${fmt(bb[1], 3)}, AUC ${fmt(bb[2], 3)}` : '')),
+          h('p', { class: 'small muted' }, (e.verdict && e.verdict.text ? e.verdict.text.charAt(0).toUpperCase() + e.verdict.text.slice(1) + '.' : '') +
+            (e.rows_outside_training_range ? ` ${e.rows_outside_training_range} of ${e.n} rows had at least one input outside the training range.` : '')));
+      }));
+  }
+  function claimText(p, a, b) {
+    if (!p) return '';
+    const v = p.verified_claim === 'first better' ? `${a} verified more` : p.verified_claim === 'second better' ? `${b} verified more` : 'no difference shown in verified recoveries';
+    const c = p.cost_claim === 'first cheaper' ? `${a} cheaper` : p.cost_claim === 'second cheaper' ? `${b} cheaper` : 'no difference shown in CPU time';
+    const ci = p.total_cost_diff_s ? ` (CPU-s difference ${a} − ${b}: ${signed(p.total_cost_diff_s[0], 0)}, 95 % interval ${signed(p.total_cost_diff_s[1], 0)} … ${signed(p.total_cost_diff_s[2], 0)})` : '';
+    return `${a} vs ${b}: ${v}; ${c}${ci}.`;
+  }
+  function experimentCard(e, current) {
+    const names = Object.keys(MODEL_INFO).filter(n => e.models && e.models[n]);
+    const op = e.early_warning_operating_point;
+    const pol = e.policies;
+    const keys = pol ? Object.keys(POLICY_LONG).filter(k => pol.summary[k]) : [];
+    const body = [
+      h('p', { class: 'small muted' }, `${e.n_cases} held-out cases from families never used in training · models version ${e.models_version} trained on ${(e.train_datasets || []).join(', ')}` +
+        (e.protocol ? ` · protocol ${e.protocol}` : '')),
+      h('div', { class: 'tablewrap' }, h('table', { class: 't' },
+        h('thead', null, h('tr', null, h('th', null, 'model'), h('th', { class: 'num' }, 'rows'), h('th', { class: 'num' }, 'AUC'),
+          h('th', { class: 'num' }, 'Brier'), h('th', { class: 'num' }, 'best baseline Brier'), h('th', null, 'verdict (Brier, 95 % interval)'))),
+        h('tbody', null, names.map(n => {
+          const m = e.models[n], bb = bestBaseline(m);
+          return h('tr', null, h('td', null, MODEL_INFO[n][0]), h('td', { class: 'num' }, String(m.n)), h('td', { class: 'num' }, fmt(m.auc, 3)),
+            h('td', { class: 'num' }, fmt(m.brier, 3)), h('td', { class: 'num', title: bb ? (BASELINE_NAMES[bb[0]] || bb[0]) : null }, bb ? fmt(bb[1], 3) : '–'),
+            h('td', null, verdictTag(m.verdict)));
+        })))),
+    ];
+    if (op && op.model) {
+      body.push(h('p', { class: 'small' }, h('b', null, 'Early warning at its threshold: '),
+        `flags ${pct(op.model.failing_flagged_fraction)} of failing runs (cut-back rule: ${pct(op.cutback_rule && op.cutback_rule.failing_flagged_fraction)}), ` +
+        `saves ${pct(op.model.iterations_saved_fraction)} of their iterations (rule: ${pct(op.cutback_rule && op.cutback_rule.iterations_saved_fraction)}), ` +
+        `false alarms ${op.model.false_alarms}/${op.model.converging_runs} converging runs (rule: ${op.cutback_rule ? op.cutback_rule.false_alarms + '/' + op.cutback_rule.converging_runs : '–'}).`));
+    }
+    if (pol) {
+      body.push(h('div', { class: 'tablewrap' }, h('table', { class: 't' },
+        h('thead', null, h('tr', null, h('th', null, `recovery policy (${pol.n_recovery_cases} failed runs)`), h('th', { class: 'num' }, 'verified'), h('th', { class: 'num' }, 'total CPU-s'))),
+        h('tbody', null, keys.map(k => h('tr', null, h('td', null, POLICY_LONG[k]), h('td', { class: 'num' }, String(pol.summary[k].verified_recoveries)),
+          h('td', { class: 'num' }, fmt(pol.summary[k].total_cost_s, 0))))))));
+      const dB = pol.paired && pol.paired.D_learned_minus_B_rules;
+      if (dB) body.push(h('p', { class: 'small' }, claimText(dB, 'D', 'B')));
+    }
+    return h(current ? 'div' : 'details', { class: 'card stack' },
+      current ? h('h2', null, `${e.title}: held-out test of these models`) : h('summary', null, `${e.title}: held-out test of an earlier version (${e.models_version}), not of these model files`),
+      body);
   }
   function vModels() {
     const m = S.models;
@@ -881,13 +1135,16 @@
     const res = m.res, byName = {};
     res.cards.forEach(c => { byName[c.name] = c; });
     const fz = res.freeze || {};
-    const out = [header('Models and their evidence', 'What each model predicts, how it was chosen, and how it compares with simple baselines. Development numbers come from grouped cross-validation on the training families and are optimistic; the held-out test is the reference.')];
+    const out = [header('Models and their evidence', 'What each model predicts, how it was chosen, and how it compares with simple baselines. Development numbers come from grouped cross-validation on the training families and are optimistic; the held-out tests are the reference.')];
     out.push(fz.checked ? (fz.ok ? banner('ok', 'Shipped models are identical to the freeze manifest', `Frozen ${fz.frozen_at_utc || ''}, before the held-out experiment was scored. Model and code hashes are checked at every evaluation.`)
       : banner('error', 'The models or the scoring code differ from the freeze manifest', (fz.differences || []).join('; ')))
       : banner('info', 'Custom model directory', fz.note || ''));
-    if (res.holdout && res.holdout.claims) {
-      out.push(h('div', { class: 'card' }, h('h2', null, 'Held-out results'), h('ul', null, res.holdout.claims.map(c => h('li', null, c)))));
+    const evd = res.evidence || { current: [], other: [] };
+    if (!evd.current.length) {
+      out.push(banner('info', 'No held-out test of these model files yet', 'The scores are backed by cross-validation on the training families only. A held-out experiment is scored only with the exact frozen model files.'));
     }
+    evd.current.slice().reverse().forEach(e => out.push(experimentCard(e, true)));
+    evd.other.forEach(e => out.push(experimentCard(e, false)));
     Object.keys(MODEL_INFO).forEach(name => {
       const c = byName[name];
       if (!c) return;
@@ -908,7 +1165,7 @@
             h('p', { class: 'small muted' }, 'Out-of-fold scores after calibration; the 2-parameter calibration was fitted on these same scores, so this is slightly optimistic. On the dashed line, a score of 0.3 means 30 % observed.'))),
         op ? h('p', { class: 'small' }, h('b', null, 'Operating point: '),
           `alarm at score ≥ ${fmt(op.threshold, 3)}: flags ${pct(op.failing_flagged_fraction)} of failing training runs, saving ${pct(op.iterations_saved_fraction)} of their iterations, with ${pct(op.false_alarm_fraction)} false alarms among converging runs (out-of-fold).`) : null,
-        holdoutBlock(name, res.holdout),
+        evidenceBlock(c),
         h('details', null, h('summary', null, `Candidates compared (${(c.candidates || []).length}) and selection`),
           h('div', { class: 'tablewrap' }, h('table', { class: 't' }, h('thead', null, h('tr', null, h('th', null, 'candidate'), h('th', { class: 'num' }, 'log loss'), h('th', { class: 'num' }, 'AUC'), h('th', { class: 'num' }, 'Brier'))),
             h('tbody', null, (c.candidates || []).map(k => h('tr', null, h('td', null, k.candidate + (k.candidate === c.selected ? '  (selected)' : '')),

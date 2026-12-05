@@ -154,7 +154,8 @@ pre.log, pre.diff { font-family: var(--mono); font-size: 12px; background: var(-
           border-radius: 8px; padding: 10px 12px; margin: 0; overflow: auto; max-height: 340px; white-space: pre; }
 pre.diff .add { color: var(--good); } pre.diff .del { color: var(--crit); } pre.diff .hunk { color: var(--accent); }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
-.kv dt { color: var(--text2); } .kv dd { margin: 0; word-break: break-word; }
+.kv dt { color: var(--text2); } .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.kv dd .tag { white-space: normal; }
 
 /* ---------------------------------------------------------------- charts */
 .chart { width: 100%; display: block; overflow: visible; }
@@ -205,3 +206,13 @@ pre.diff .add { color: var(--good); } pre.diff .del { color: var(--crit); } pre.
 @media (forced-colors: active) { .meter > i, .chart .bar, .chart .neg, .chart .pos { forced-color-adjust: none; } }
 .chart .oor { fill: var(--grid); opacity: .45; }
 .legend i[data-c="pos"] { background: var(--div-pos); } .legend i[data-c="neg"] { background: var(--div-neg); }
+
+/* ---------------------------------------------------------------- held-out evidence */
+.evline { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 10px; }
+.evlist { display: grid; gap: 5px; }
+.evlist .row { gap: 8px; }
+.stack-s { display: grid; gap: 3px; margin-top: 8px; }
+.stack-s p { margin: 0; }
+table.t.clickable tbody tr { cursor: pointer; }
+table.t.clickable tbody tr:hover, table.t.clickable tbody tr:focus { background: var(--surface2); outline: none; }
+table.t.clickable tbody tr:focus-visible { box-shadow: inset 3px 0 0 var(--accent); }

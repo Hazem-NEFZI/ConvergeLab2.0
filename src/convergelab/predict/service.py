@@ -9,7 +9,7 @@ import glob
 import json
 import math
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from ..actions import CATALOG, NUMERICAL_ACTIONS
 from . import deck_features as dfeat
@@ -89,6 +89,9 @@ def verdict_text(rep: Dict[str, Any]) -> Dict[str, str]:
     if errors:
         return {"level": "error", "text": f"{len(errors)} error(s): the deck cannot finish as written. Fix them "
                                           f"before running."}
+    if any(r.get("id") == "no_static_step" for r in rep["rules"]):
+        return {"level": "info", "text": "Not checked: no *STATIC step found. The rules and the risk model cover "
+                                         "static steps only (is this a complete deck, or a file it includes?)."}
     parts = []
     if warns:
         parts.append(f"{len(warns)} warning(s) about the numerical settings")
@@ -268,3 +271,95 @@ def describe_feature(name: str) -> str:
     if name.startswith("a_") and name[2:] in CATALOG:
         return "action: " + CATALOG[name[2:]].title
     return name
+
+
+# ---------------------------------------------------------------------------- folders (batch check / triage)
+BATCH_LIMIT = 2000
+
+
+def expand_decks(paths: List[str]) -> Tuple[List[str], List[str]]:
+    """Deck files from files and folders (folders: every *.inp below them, sorted).
+
+    Files that another deck of the set pulls in with *INCLUDE are not checked on their
+    own: they are fragments, not decks.  Returns (decks, skipped include files)."""
+    found: List[str] = []
+    for p in paths:
+        if os.path.isdir(p):
+            for root, dirs, files in os.walk(p):
+                dirs.sort()
+                found += [os.path.join(root, f) for f in sorted(files) if f.lower().endswith(".inp")]
+        elif os.path.isfile(p):
+            found.append(p)
+        else:
+            raise FileNotFoundError(p)
+    found = list(dict.fromkeys(os.path.abspath(f) for f in found))
+    included = set()
+    for f in found:
+        with open(f, encoding="latin-1", errors="replace") as fh:
+            for line in fh:
+                m = dfeat._INCLUDE.match(line)
+                if m:
+                    included.add(os.path.abspath(os.path.join(os.path.dirname(f), m.group(1).strip().strip('"'))))
+    return [f for f in found if f not in included], [f for f in found if f in included]
+
+
+def check_row(deck: str, bundle: Bundle) -> Dict[str, Any]:
+    """One line of a folder check: verdict, worst-step risk, rule counts, first finding."""
+    try:
+        rep = preflight(deck, bundle=bundle)
+    except Exception as exc:  # one unreadable deck must not stop the batch
+        return {"deck": deck, "verdict": "unreadable", "risk": None, "errors": None, "warnings": None,
+                "inputs_outside_training": None, "first_finding": f"{type(exc).__name__}: {exc}"}
+    rules = rep["rules"]
+    risk = rep.get("worst_step_risk")
+    oor = max((len(st.get("risk", {}).get("out_of_training_range") or []) for st in rep["steps"]), default=0)
+    first = next((r for r in rules if r["level"] == "error"), None) or next(
+        (r for r in rules if r["level"] == "warning"), None)
+    return {"deck": deck, "verdict": rep["verdict"]["level"], "risk": None if risk is None else round(risk, 4),
+            "errors": sum(r["level"] == "error" for r in rules), "warnings": sum(r["level"] == "warning" for r in rules),
+            "inputs_outside_training": oor, "first_finding": first["title"] if first else ""}
+
+
+CHECK_ORDER = {"error": 0, "unreadable": 1, "warning": 2, "info": 3, "ok": 4}
+
+
+def sort_check_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Errors first, then the highest learned risk."""
+    return sorted(rows, key=lambda r: (CHECK_ORDER.get(r["verdict"], 5), -(r["risk"] or 0), r["deck"]))
+
+
+def expand_runs(paths: List[str]) -> List[Tuple[str, str]]:
+    """(run directory, job) pairs: every directory at or below the given ones that holds a *.sta file
+    (one pair per job when a directory holds several)."""
+    out: List[Tuple[str, str]] = []
+    for p in paths:
+        if not os.path.isdir(p):
+            raise NotADirectoryError(p)
+        for root, dirs, files in os.walk(p):
+            dirs.sort()
+            out += [(root, f[:-4]) for f in sorted(files) if f.lower().endswith(".sta")]
+    return list(dict.fromkeys((os.path.abspath(r), j) for r, j in out))
+
+
+def diagnose_row(run_dir: str, job: str, bundle: Bundle, budget=None) -> Dict[str, Any]:
+    """One line of a folder triage: state, category, recoverability, next step of policies B and D."""
+    row: Dict[str, Any] = {"run_dir": run_dir, "job": job}
+    try:
+        d = diagnose(run_dir, job, None, bundle, budget)
+    except Exception as exc:  # one unreadable run must not stop the batch
+        return {**row, "state": "unreadable", "note": f"{type(exc).__name__}: {exc}"}
+    dec = d.get("decisions") or {}
+    tl = d.get("timeline") or {}
+    return {**row, "state": "converged" if d["converged"] else "failed", "category": d["category"],
+            "recoverability": None if not d.get("recoverability") else round(d["recoverability"]["score"], 4),
+            "policy_B_next": (dec.get("B") or {}).get("action_id") or ("stop" if "B" in dec else ""),
+            "policy_D_next": (dec.get("D") or {}).get("action_id") or ("stop" if "D" in dec else ""),
+            "first_alarm_at_iterations": tl.get("first_alarm_at_iterations"),
+            "newton_iterations": d.get("newton_iterations"), "deck_found": bool(d.get("deck")),
+            "note": d.get("terminal_message") or ""}
+
+
+def sort_run_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Failed runs first, the most recoverable at the top."""
+    return sorted(rows, key=lambda r: ({"failed": 0, "unreadable": 1, "converged": 2}[r["state"]],
+                                       -(r.get("recoverability") or 0), r["run_dir"], r["job"]))

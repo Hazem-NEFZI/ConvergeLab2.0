@@ -115,6 +115,16 @@ def annotate(v: Any) -> Any:
     return v
 
 
+def _experiment_brief(e: Dict[str, Any]) -> Dict[str, Any]:
+    """One held-out experiment for the Models view: verdicts, headline metrics and policy results."""
+    return {"id": e["id"], "title": e["title"], "models_version": e.get("models_version"),
+            "protocol": e.get("protocol"), "train_datasets": e.get("train_datasets"), "n_cases": e.get("n_cases"),
+            "models": {n: {k: m.get(k) for k in ("n", "n_groups", "prevalence", "auc", "brier", "ece", "verdict",
+                                                  "baselines")} for n, m in (e.get("models") or {}).items()},
+            "early_warning_operating_point": e.get("early_warning_operating_point"),
+            "policies": e.get("policies")}
+
+
 def _path(value: Any, what: str, kind: str = "file") -> str:
     if not isinstance(value, str) or not value.strip():
         raise ApiError(400, f"{what}: give a path")
@@ -159,9 +169,10 @@ class App:
         return {"checked": True, "ok": not diffs, "differences": diffs[:12],
                 "frozen_at_utc": (self.bundle.frozen or {}).get("frozen_at_utc")}
 
-    def holdout(self) -> Optional[Dict[str, Any]]:
-        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "holdout_summary.json")
-        return json.load(open(p)) if os.path.exists(p) else None
+    def evidence(self) -> Dict[str, Any]:
+        """Held-out experiments, split into those run with exactly these model files and the others."""
+        from ..predict import evidence
+        return evidence.for_bundle(evidence.load_summary(), evidence.bundle_hashes(self.bundle.directory))
 
     def _new_upload_dir(self) -> str:
         return tempfile.mkdtemp(prefix="u", dir=self.upload_root)
@@ -209,13 +220,17 @@ class App:
                 "models": sorted(n for n in b.models if not n.startswith("baseline_")),
                 "policy_d": bool(b.policy_doc), "freeze": self.freeze_state(), "solver": self.solver(),
                 "allow_execute": self.allow_execute, "runs_root": self.runs_root, "busy": self.jobs.busy(),
-                "holdout_available": self.holdout() is not None, "python": sys.version.split()[0]}
+                "evidence": self.evidence()["levels"], "python": sys.version.split()[0]}
 
     def models(self, _body=None) -> Dict[str, Any]:
         b = self.bundle
-        hold = self.holdout()
-        cards = service.model_cards(b, (hold or {}).get("models"))
+        ev = self.evidence()
+        cards = service.model_cards(b)
         for c in cards:
+            c["evidence"] = [{"experiment": e["id"], "title": e["title"], "n_cases": e["n_cases"],
+                              **e["models"][c["name"]]} for e in ev["current"] if c["name"] in e["models"]]
+            if c["name"] in ev["levels"]:
+                c["evidence_level"] = ev["levels"][c["name"]]
             m = b.get(c["name"])
             c["input_names"] = [{"feature": n} for n in m.inputs]
             tr = b.report.get("tasks", {}).get(c["name"], {})
@@ -228,7 +243,9 @@ class App:
         return annotate({"cards": cards, "training": rep, "policy_d": {k: pol.get(k) for k in
                                                                        ("beta", "p_stop", "action_costs")},
                          "policy_d_selection": (b.report.get("policy_d") or {}).get("inner_table"),
-                         "holdout": hold, "freeze": self.freeze_state()})
+                         "evidence": {"current": [_experiment_brief(e) for e in ev["current"]],
+                                      "other": [_experiment_brief(e) for e in ev["other"]]},
+                         "freeze": self.freeze_state()})
 
     def list_jobs(self, _body=None) -> Dict[str, Any]:
         return {"jobs": [{"id": j.id, "kind": j.kind, "state": j.state, "deck": j.params.get("deck"),
@@ -360,12 +377,37 @@ class App:
         j.say("stop requested")
         return {"ok": True}
 
+    def check_folder(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """Every deck below a folder, riskiest first (files included by another deck are skipped)."""
+        folder = _path(body.get("path"), "folder", kind="dir")
+        decks, skipped = service.expand_decks([folder])
+        if len(decks) > service.BATCH_LIMIT:
+            raise ApiError(400, f"{len(decks)} decks below {folder}: more than {service.BATCH_LIMIT}; "
+                                f"choose a smaller folder or use the command line (convergelab check)")
+        rows = service.sort_check_rows([service.check_row(d, self.bundle) for d in decks])
+        for r in rows:
+            r["name"] = os.path.relpath(r["deck"], folder)
+        return {"folder": folder, "rows": rows, "skipped_include_files": [os.path.relpath(f, folder) for f in skipped]}
+
+    def diagnose_folder(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """Every CalculiX run below a folder: failed runs first, the most recoverable at the top."""
+        folder = _path(body.get("path"), "folder", kind="dir")
+        runs = service.expand_runs([folder])
+        if len(runs) > service.BATCH_LIMIT:
+            raise ApiError(400, f"{len(runs)} runs below {folder}: more than {service.BATCH_LIMIT}; "
+                                f"choose a smaller folder or use the command line (convergelab diagnose)")
+        rows = service.sort_run_rows([service.diagnose_row(rd, job, self.bundle) for rd, job in runs])
+        for r in rows:
+            r["name"] = os.path.relpath(r["run_dir"], folder)
+        return {"folder": folder, "rows": rows}
+
     # ------------------------------------------------------------------ routing
     def route(self, method: str, path: str) -> Tuple[Callable[..., Dict[str, Any]], Tuple[Any, ...]]:
         get = {"/api/status": self.status, "/api/models": self.models, "/api/jobs": self.list_jobs,
                "/api/runs": self.recent_runs, "/api/examples": self.examples}
         post = {"/api/check": self.check, "/api/diagnose": self.diagnose, "/api/timeline": self.timeline,
-                "/api/preview": self.preview, "/api/run": self.run, "/api/examples": self.make_example}
+                "/api/preview": self.preview, "/api/run": self.run, "/api/examples": self.make_example,
+                "/api/check_folder": self.check_folder, "/api/diagnose_folder": self.diagnose_folder}
         m = re.fullmatch(r"/api/jobs/([0-9a-f]{12})(/stop)?", path)
         if method == "GET":
             if path in get:

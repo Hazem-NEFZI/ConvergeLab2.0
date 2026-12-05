@@ -94,6 +94,8 @@ def test_status_reports_frozen_models_and_execution_setting(app):
     assert doc["freeze"]["checked"] and doc["freeze"]["ok"], doc["freeze"]
     assert set(doc["models"]) == {"preflight_risk", "early_warning", "action_success", "recoverability"}
     assert doc["allow_execute"] is False and doc["policy_d"] is True
+    assert set(doc["evidence"]) == set(doc["models"])
+    assert all(v["level"] in ("better", "not_shown", "worse", "pending") for v in doc["evidence"].values())
 
 
 def test_check_example_deck_and_annotations(app):
@@ -149,6 +151,35 @@ def test_models_endpoint_lists_models_and_baselines(app):
     pf = next(c for c in m["cards"] if c["name"] == "preflight_risk")
     assert pf["cv"]["auc"] > 0.5 and len(pf["reliability"]) == 5 and pf["input_names"][0]["description"]
     assert m["policy_d"]["beta"] is not None
+    ev = m["evidence"]
+    assert set(ev) == {"current", "other"}
+    for e in ev["current"]:  # evidence about these exact files appears on the cards too
+        for name in e["models"]:
+            card = next(c for c in m["cards"] if c["name"] == name)
+            assert any(x["experiment"] == e["id"] for x in card["evidence"])
+    for c in m["cards"]:
+        if not c["baseline"]:
+            assert c["evidence_level"]["level"] in ("better", "not_shown", "worse", "pending")
+
+
+def test_check_and_triage_a_folder(app, tmp_path):
+    good = open(os.path.join(FIX, "converged_block", "job.inp"), encoding="latin-1").read()
+    (tmp_path / "a.inp").write_text(good)
+    i = good.index("*STEP")
+    (tmp_path / "part.inp").write_text(good[:i])
+    (tmp_path / "main.inp").write_text("*INCLUDE, INPUT=part.inp\n" + good[i:])
+    st, _, res = call(app, "POST", "/api/check_folder", {"path": str(tmp_path)})
+    assert st == 200 and {r["name"] for r in res["rows"]} == {"a.inp", "main.inp"}
+    assert res["skipped_include_files"] == ["part.inp"]
+    assert all(r["verdict"] in ("ok", "warning", "error") and r["risk"] is not None for r in res["rows"])
+    st, _, res = call(app, "POST", "/api/diagnose_folder", {"path": FIX})
+    assert st == 200
+    states = [r["state"] for r in res["rows"]]
+    assert states == sorted(states, key=lambda x: {"failed": 0, "unreadable": 1, "converged": 2}[x])
+    failed = [r for r in res["rows"] if r["state"] == "failed"]
+    assert failed and [r["recoverability"] for r in failed] == sorted((r["recoverability"] for r in failed), reverse=True)
+    st, _, err = call(app, "POST", "/api/check_folder", {"path": str(tmp_path / "missing")})
+    assert st == 400 and "no such directory" in err["error"]
 
 
 def test_preview_shows_a_diff_and_never_writes(app):

@@ -11,7 +11,7 @@ import json
 import os
 import sys
 import textwrap
-from typing import Any, List, Optional
+from typing import Any, List, Optional, Tuple
 
 from .. import __version__
 
@@ -364,8 +364,50 @@ def _drivers_text(expl, indent="      ") -> List[str]:
     return out
 
 
+def _check_batch(a, decks: List[str], skipped: List[str]) -> int:
+    import csv
+    from ..predict.service import Bundle, check_row, sort_check_rows
+    bundle = Bundle(a.models)
+    rows = [check_row(d, bundle) for d in decks]
+    if a.csv:
+        with open(a.csv, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["deck"])
+            w.writeheader()
+            w.writerows(rows)
+    if a.json:
+        _print_json({"decks": rows, "skipped_include_files": skipped})
+    else:
+        rows_sorted = sort_check_rows(rows)
+        common = os.path.commonpath(decks) if len(decks) > 1 else os.path.dirname(decks[0])
+        print(f"PRE-FLIGHT CHECK of {len(rows)} deck(s) under {common}  (riskiest first)")
+        print(f"  {'verdict':10s} {'risk':>5s}  {'err':>3s} {'warn':>4s} {'out':>3s}  deck / first finding")
+        for r in rows_sorted:
+            risk = "  -  " if r["risk"] is None else f"{r['risk']:5.2f}"
+            print(f"  {r['verdict']:10s} {risk}  {r['errors'] if r['errors'] is not None else '-':>3} "
+                  f"{r['warnings'] if r['warnings'] is not None else '-':>4} "
+                  f"{r['inputs_outside_training'] if r['inputs_outside_training'] is not None else '-':>3}  "
+                  f"{os.path.relpath(r['deck'], common)}" + (f"\n{'':33s}{r['first_finding']}" if r["first_finding"] else ""))
+        print("  risk: learned failure-risk score of the riskiest step (calibrated on the training decks, not a "
+              "guarantee); out: inputs outside the training range")
+        if skipped:
+            print(f"  {len(skipped)} file(s) skipped because another deck includes them: "
+                  + ", ".join(os.path.relpath(f, common) for f in skipped[:5]) + (" ..." if len(skipped) > 5 else ""))
+        if a.csv:
+            print(f"  table written to {a.csv}")
+    return 1 if a.strict and any(r["verdict"] in ("error", "unreadable") for r in rows) else 0
+
+
 def cmd_check(a) -> int:
-    from ..predict.service import Bundle, preflight
+    from ..predict.service import Bundle, expand_decks, preflight
+    try:
+        decks, skipped = expand_decks(a.deck)
+    except FileNotFoundError as exc:
+        raise SystemExit(f"not found: {exc}")
+    if not decks:
+        raise SystemExit("no input deck (.inp) found")
+    if len(decks) > 1 or a.csv or os.path.isdir(a.deck[0]):
+        return _check_batch(a, decks, skipped)
+    a.deck = decks[0]
     rep = preflight(a.deck, bundle=Bundle(a.models))
     if a.json:
         _print_json(rep)
@@ -398,8 +440,52 @@ def cmd_check(a) -> int:
     return 1 if v["level"] == "error" and a.strict else 0
 
 
+def _diagnose_batch(a, runs: List[Tuple[str, str]]) -> int:
+    import csv
+    from ..predict.service import Bundle, diagnose_row, sort_run_rows
+    bundle, budget = Bundle(a.models), _budget(a.budget)
+    rows = [diagnose_row(rd, job, bundle, budget) for rd, job in runs]
+    if a.csv:
+        keys = list(dict.fromkeys(k for r in rows for k in r))
+        with open(a.csv, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=keys)
+            w.writeheader()
+            w.writerows(rows)
+    if a.json:
+        _print_json({"runs": rows})
+        return 0
+    common = os.path.commonpath([r for r, _ in runs]) if len(runs) > 1 else os.path.dirname(runs[0][0])
+    failed = [r for r in rows if r["state"] == "failed"]
+    print(f"DIAGNOSIS of {len(rows)} run(s) under {common}: {len(failed)} failed, "
+          f"{sum(r['state'] == 'converged' for r in rows)} converged, {sum(r['state'] == 'unreadable' for r in rows)} "
+          f"unreadable  (failed runs, most recoverable first)")
+    print(f"  {'recov':>5s}  {'category':30s} {'policy B next':27s} {'policy D next':27s} run")
+    for r in sort_run_rows(rows):
+        rec = "  -  " if r.get("recoverability") is None else f"{r['recoverability']:5.2f}"
+        cat = r.get("category") or r["state"]
+        name = os.path.relpath(r["run_dir"], common) + (f" ({r['job']})" if r["job"] != "job" else "")
+        print(f"  {rec}  {cat[:30]:30s} {(r.get('policy_B_next') or '-')[:27]:27s} "
+              f"{(r.get('policy_D_next') or '-')[:27]:27s} {name}")
+    print("  recov: learned recoverability score (calibrated on training runs, not a guarantee); "
+          "details of one run: convergelab diagnose <run_dir>")
+    if a.csv:
+        print(f"  table written to {a.csv}")
+    return 0
+
+
 def cmd_diagnose(a) -> int:
-    from ..predict.service import Bundle, diagnose
+    from ..predict.service import Bundle, diagnose, expand_runs
+    try:
+        runs = expand_runs(a.run)
+    except NotADirectoryError as exc:
+        raise SystemExit(f"not a directory: {exc}")
+    if not runs:
+        raise SystemExit("no CalculiX run (directory with a .sta file) found")
+    if len(a.run) > 1 or len(runs) > 1 or a.csv:
+        if a.job or a.deck:
+            raise SystemExit("--job and --deck apply to a single run directory")
+        return _diagnose_batch(a, runs)
+    a.run = a.run[0]
     d = diagnose(a.run, a.job, a.deck, Bundle(a.models), _budget(a.budget))
     if a.json:
         _print_json(d)
@@ -477,11 +563,14 @@ def cmd_watch(a) -> int:
 
 
 def cmd_models(a) -> int:
+    from ..predict import evidence
     from ..predict.service import Bundle, model_cards
     b = Bundle(a.models)
     cards = model_cards(b)
+    ev = evidence.for_bundle(evidence.load_summary(), evidence.bundle_hashes(b.directory))
     if a.json:
-        _print_json({"directory": b.directory, "frozen": bool(b.frozen), "models": cards, "policy_d": b.policy_doc})
+        _print_json({"directory": b.directory, "frozen": bool(b.frozen), "models": cards, "policy_d": b.policy_doc,
+                     "held_out": ev["levels"], "held_out_experiments": [e["id"] for e in ev["current"]]})
         return 0
     print(f"models in {b.directory}" + (" (shipped, frozen)" if b.shipped and b.frozen else ""))
     for c in cards:
@@ -494,6 +583,9 @@ def cmd_models(a) -> int:
               f"{c['n_training_groups']} groups ({', '.join(c['trained_on'] or [])}); grouped-CV "
               f"Brier {cv.get('brier', float('nan')):.3f}, AUC {auc if auc is None else round(auc, 3)}; "
               f"sha256 {c['sha256_16']}")
+        lv = ev["levels"].get(c["name"])
+        if lv:
+            print("     held-out" + (f" ({lv['experiment']})" if lv.get("experiment") else "") + f": {lv['text']}")
     if b.policy_doc:
         print(f"  policy D: beta={b.policy_doc['beta']:g}, p_stop={b.policy_doc['p_stop']:g}")
     print("Model cards: docs/model_cards.md. Held-out results: results/exp3/ and results/exp4/")
@@ -628,20 +720,24 @@ def build_parser() -> argparse.ArgumentParser:
     def models_arg(s):
         s.add_argument("--models", help="model directory (default: the shipped models, or $CONVERGELAB_MODELS)")
 
-    s = sub.add_parser("check", help="pre-flight check of an input deck: rules + learned risk (no run)")
-    s.add_argument("deck")
+    s = sub.add_parser("check", help="pre-flight check of input decks: rules + learned risk (no run)")
+    s.add_argument("deck", nargs="+", help="one or more decks or folders (folders: every *.inp below them; "
+                                           "files included by another deck are skipped)")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--csv", help="write the summary table of all decks to this CSV file")
     s.add_argument("--strict", action="store_true", help="exit code 1 when an error rule fires (for CI scripts)")
     models_arg(s)
     s.set_defaults(func=cmd_check)
 
     s = sub.add_parser("diagnose", help="diagnose a finished or failed run: category, recoverability, action "
                                         "scores, policy proposals, early-warning replay")
-    s.add_argument("run", help="CalculiX run directory")
+    s.add_argument("run", nargs="+", help="CalculiX run directory; several, or a folder of runs, give a summary "
+                                          "table (every directory with a .sta file below it)")
     s.add_argument("--job", default=None, help="job name (default: detected from the *.sta file)")
     s.add_argument("--deck", help="the as-submitted input deck (default: <run>/<job>.inp)")
     s.add_argument("--budget")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--csv", help="write the summary table of all runs to this CSV file")
     models_arg(s)
     s.set_defaults(func=cmd_diagnose)
 
@@ -686,8 +782,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_holdout)
 
     s = sub.add_parser("app", help="local web app (127.0.0.1 only, opens your browser)")
-    s.add_argument("--port", type=int, default=8765)
-    s.add_argument("--no-browser", action="store_true")
+    s.add_argument("--port", type=int, default=8765, help="first port to try on 127.0.0.1 (the next ones if busy)")
+    s.add_argument("--no-browser", action="store_true", help="print the session URL without opening a browser")
     s.add_argument("--no-execute", action="store_true", help="disable solver execution from the app")
     s.add_argument("--runs", default="convergelab_runs", help="parent directory for runs started from the app")
     models_arg(s)
