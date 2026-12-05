@@ -4,7 +4,7 @@
 
 **An experimental, failure-signature-guided recovery workflow for failed nonlinear finite-element runs.**
 
-Read why a run failed from its own logs, try a purely numerical fix with the physics frozen,
+Read why a run failed from its own logs, try a purely numerical fix with the physics frozen
 and accept the result only if it passes verification.
 
 [![Licence: BSD-3-Clause](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENSE)
