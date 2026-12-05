@@ -2,4 +2,4 @@
 
 The numerical core and the CLI do not depend on the dashboard.  All data stay local.
 """
-__version__ = "0.1.0"
+__version__ = "2.0.0"

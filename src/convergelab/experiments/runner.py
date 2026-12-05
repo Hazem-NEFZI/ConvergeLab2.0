@@ -292,23 +292,30 @@ class BenchmarkRunner:
             log(f"{len(self.failures)} runner errors written to runner_errors.json")
 
 
+def select_case_set(name: str, smoke: bool = False) -> List[CaseDef]:
+    from .cases import build_case_set, smoke_case_set
+    if name == "exp2":
+        from .cases2 import build_numerics_case_set
+        return build_numerics_case_set()
+    if name == "exp3":
+        from .cases3 import build_holdout_case_set
+        return build_holdout_case_set()
+    return smoke_case_set() if smoke else build_case_set()
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     import argparse
-    from .cases import build_case_set, smoke_case_set
     p = argparse.ArgumentParser(description="Run the ConvergeLab CalculiX benchmark pipeline")
     p.add_argument("--work", default="work/benchmark")
     p.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2)))
     p.add_argument("--smoke", action="store_true")
-    p.add_argument("--case-set", choices=("exp1", "exp2"), default="exp1",
-                   help="exp1: 168-case benchmark; exp2: as-submitted numerics experiment (data/exp2_physics.json)")
+    p.add_argument("--case-set", choices=("exp1", "exp2", "exp3"), default="exp1",
+                   help="exp1: 168-case benchmark; exp2: as-submitted numerics experiment (data/exp2_physics.json); "
+                        "exp3: held-out test set for the 2.0 models (docs/experiment3_protocol.md)")
     p.add_argument("--stages", default="generate,baseline,matrix,reference,verify")
     a = p.parse_args(argv)
-    if a.case_set == "exp2":
-        from .cases2 import build_numerics_case_set
-        cases = build_numerics_case_set()
-    else:
-        cases = smoke_case_set() if a.smoke else build_case_set()
-    BenchmarkRunner(a.work, cases, a.workers, share_references_by_physics=a.case_set == "exp2").run_pipeline(
+    cases = select_case_set(a.case_set, a.smoke)
+    BenchmarkRunner(a.work, cases, a.workers, share_references_by_physics=a.case_set in ("exp2", "exp3")).run_pipeline(
         a.stages.split(","))
     return 0
 

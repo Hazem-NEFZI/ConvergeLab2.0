@@ -270,14 +270,9 @@ def cmd_recover(a) -> int:
 
 
 def cmd_benchmark(a) -> int:
-    from ..experiments.cases import build_case_set, smoke_case_set
-    from ..experiments.runner import BenchmarkRunner
-    if a.case_set == "exp2":
-        from ..experiments.cases2 import build_numerics_case_set
-        cases = build_numerics_case_set()
-    else:
-        cases = smoke_case_set() if a.smoke else build_case_set()
-    BenchmarkRunner(a.work, cases, a.workers, share_references_by_physics=a.case_set == "exp2").run_pipeline(
+    from ..experiments.runner import BenchmarkRunner, select_case_set
+    cases = select_case_set(a.case_set, a.smoke)
+    BenchmarkRunner(a.work, cases, a.workers, share_references_by_physics=a.case_set in ("exp2", "exp3")).run_pipeline(
         a.stages.split(","))
     return 0
 
@@ -382,7 +377,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--work", default="work/benchmark")
     s.add_argument("--workers", type=int, default=max(1, os.cpu_count() or 1))
     s.add_argument("--smoke", action="store_true", help="4-case smoke version (a few minutes)")
-    s.add_argument("--case-set", choices=("exp1", "exp2"), default="exp1",
+    s.add_argument("--case-set", choices=("exp1", "exp2", "exp3"), default="exp1",
                    help="exp1: 168-case benchmark; exp2: as-submitted numerics experiment (docs/experiment2_protocol.md)")
     s.add_argument("--stages", default="generate,baseline,matrix,reference,verify")
     s.set_defaults(func=cmd_benchmark)
