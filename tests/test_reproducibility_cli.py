@@ -74,3 +74,12 @@ def test_cli_import_into_db(tmp_path):
     assert r.returncode == 0, r.stderr
     r = cli("import", os.path.join(FIX, "crash_rc255"), "--db", str(db), "--case-id", "crash")
     assert r.returncode != 0, "re-import under the same id is refused"
+
+
+def test_cli_output_piped_into_head_is_not_an_error():
+    run = os.path.join(FIX, "increment_below_minimum")
+    p = subprocess.Popen([sys.executable, "-m", "convergelab.cli.main", "analyze", run],
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    p.stdout.close()  # the reader goes away before the output is written, as `| head` can
+    err = p.stderr.read().decode()
+    assert p.wait() == 0 and "BrokenPipeError" not in err

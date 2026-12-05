@@ -1,0 +1,6 @@
+policy B_rules
+failure category: nonlinear_solver_failure
+PROPOSED ACTION: inc_conservative -- Conservative automatic incrementation
+  what changes : Initial increment <= 2% of the step, maximum increment 5%, minimum 1e-5, up to 1000 increments.
+  why ranked   : rule R3_distortion_in_iterations: nonpositive Jacobians or very large displacement corrections during the failed iterations: smaller increments limit the distortion per Newton step
+  support      : 0 comparable experiments (no history used by this policy)

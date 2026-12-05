@@ -1,0 +1,13 @@
+# action inc_conservative | mode full_rerun | ok
+# physics fingerprint unchanged (numerical action)
+--- a/model.inp
++++ b/model.inp
+@@ -628,5 +628,5 @@
+ NZ,3,3
+-*STEP,NLGEOM,INC=100
++*STEP,NLGEOM,INC=1000
+ *STATIC
+-0.25,1.0,0.05,
++0.02,1.0,1e-05,0.05
+ *BOUNDARY
+

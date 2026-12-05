@@ -1,0 +1,9 @@
+solver: calculix 2.21
+residual definition: calculix:max_residual_force/time_avg_force[%]
+category: nonlinear_solver_failure  (log evidence, not proof of a physical cause)
+  - message: increment_below_minimum
+terminal message: *ERROR: increment size smaller than minimum
+features (missing values are shown with the reason; never imputed):
+  progress_at_failure                    0.7812                       dimensionless, [0, 1]
+  n_converged_increments                 7                            count
+  n_cutbacks_total                       2                            count

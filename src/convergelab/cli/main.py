@@ -421,7 +421,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[List[str]] = None) -> int:
     a = build_parser().parse_args(argv)
-    return a.func(a)
+    try:
+        rc = a.func(a)
+        sys.stdout.flush()  # surface a closed pipe here, not at interpreter exit
+        return rc
+    except BrokenPipeError:
+        # output piped into a command that stopped reading (e.g. `| head`): not an error
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
 
 
 if __name__ == "__main__":

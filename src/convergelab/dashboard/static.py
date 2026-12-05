@@ -74,13 +74,16 @@ TEMPLATE = r"""<!DOCTYPE html>
 <style>
 .viz-root{color-scheme:light;--surface-1:#ffffff;--page:#f9f9f9;--text-primary:#191919;--text-secondary:#666666;
  --grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,0.10);
- --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--series-4:#f2a600;}
+ --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--series-4:#f2a600;
+ --ok-bg:#e3f4e8;--ok-fg:#17672e;--bad-bg:#fbe9e7;--bad-fg:#a4261c;--warn-bg:#fdf1dc;--warn-fg:#7a4f00;}
 @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
  --surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;
- --border:rgba(255,255,255,0.10);--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;}}
+ --border:rgba(255,255,255,0.10);--series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;
+ --ok-bg:#133a21;--ok-fg:#7fe0a0;--bad-bg:#40191a;--bad-fg:#ffa49c;--warn-bg:#3b2b0b;--warn-fg:#f4c869;}}
 :root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;
  --text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,0.10);
- --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;}
+ --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;
+ --ok-bg:#133a21;--ok-fg:#7fe0a0;--bad-bg:#40191a;--bad-fg:#ffa49c;--warn-bg:#3b2b0b;--warn-fg:#f4c869;}
 body{margin:0}
 .viz-root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text-primary);
  padding:24px;min-height:100vh;box-sizing:border-box}
@@ -106,9 +109,26 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .filters{display:flex;gap:10px;margin:0 0 10px;align-items:center;font-size:12px;color:var(--text-secondary)}
 select,button{font:inherit;font-size:12px;padding:3px 6px;background:var(--surface-1);color:var(--text-primary);
  border:1px solid var(--border);border-radius:5px}
-tr.case{cursor:pointer} tr.case:hover{background:var(--grid)} tr.sel{outline:2px solid var(--axis)}
+tr.case{cursor:pointer} tr.case:hover td{background:var(--grid)} tr.sel td{background:var(--grid)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--series-1)}
 pre{white-space:pre-wrap;font-size:12px;background:var(--page);padding:8px;border-radius:6px;max-height:420px;overflow:auto}
-.scroll{max-height:420px;overflow:auto}
+.scroll{max-height:600px;overflow:auto}
+.scroll thead th{position:sticky;top:0;background:var(--surface-1);z-index:1}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok-fg)} .pill.bad{background:var(--bad-bg);color:var(--bad-fg)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-fg)} .pill.neu{background:var(--grid);color:var(--text-secondary)}
+td.id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;word-break:normal}
+.trail{font-size:12.5px;max-height:600px;overflow:auto}
+.trail .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.trail .hd b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.step{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:0 0 8px;background:var(--page)}
+.step .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step .num{color:var(--text-secondary);font-variant-numeric:tabular-nums} .step .kind{color:var(--text-secondary)}
+.step .act{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}
+.step .cost{margin-left:auto;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.step dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 10px;margin:6px 0 0}
+.step dt{color:var(--text-secondary)} .step dd{margin:0}
+details{margin-top:4px} summary{cursor:pointer;color:var(--text-secondary);font-size:12px}
 </style></head>
 <body><div class="viz-root">
 <div style="display:flex;justify-content:space-between;align-items:baseline">
@@ -120,7 +140,7 @@ verification check; "converged, verification incomplete" is never counted as ver
 <p class="sub" id="expid"></p>
 <div class="tiles" id="tiles"></div>
 <div class="row">
- <div class="card"><h2>Verified recoveries per policy (same cases, same budget)</h2><div id="bars"></div></div>
+ <div class="card"><h2>Verified recoveries per policy (same cases, same budget)</h2><div id="bars"></div><p class="note" id="barsNote"></p></div>
  <div class="card"><h2 id="sweepTitle">Budget sweep: compute budget per case</h2>
   <div class="seg" role="group" aria-label="Metric"><button type="button" id="mVer">Verified recoveries</button><button type="button" id="mCost">Total CPU-s spent</button></div>
   <div class="legend" id="sweepLegend"></div><div id="sweep"></div><p class="note" id="sweepNote"></p></div>
@@ -129,8 +149,8 @@ verification check; "converged, verification incomplete" is never counted as ver
 <div class="card"><h2>Action matrix: each action executed from the same initial state</h2><div id="mtable"></div></div>
 <div class="card"><h2>Cases and decisions</h2>
  <div class="filters"><label>Family <select id="fam"><option value="">all</option></select></label>
-  <label>Policy <select id="pol"><option>C_history_knn</option><option>B_rules</option><option>A_fixed_sequence</option></select></label></div>
- <div class="row cases"><div class="scroll" id="ctable"></div><div><pre id="cardview">Select a case to see the decision trail and recommendation cards.</pre></div></div>
+  <label>Policy <select id="pol"><option value="C_history_knn">C history ranking</option><option value="B_rules">B evidence rules</option><option value="A_fixed_sequence">A fixed sequence</option></select></label></div>
+ <div class="row cases"><div class="scroll" id="ctable"></div><div class="trail" id="cardview" aria-live="polite">Select a case to see the decision trail and recommendation cards.</div></div>
 </div>
 <div class="tip" id="tip"></div>
 </div>
@@ -210,6 +230,10 @@ document.getElementById("expid").textContent="Experiment: "+D.experiment_id+(D.f
   const c=coinc(m);note.textContent=c.length?"Overlapping lines (identical values at every budget): "+c.map(g=>g.join(", ")).join("; ")+".":"";}
  bV.addEventListener("click",()=>draw(0));bC.addEventListener("click",()=>draw(1));
  draw(same(0)?1:0);})();
+(function(){const s=D.summary,o=s.oracle_upper_bound,n=document.getElementById("barsNote");if(!o)return;
+ const abc=[s.A_fixed_sequence,s.B_rules,s.C_history_knn];
+ if(abc.every(m=>m&&m.verified_recoveries===o.verified_recoveries))n.textContent="A, B and C each reach the oracle bound ("+o.verified_recoveries+" of "+o.n_cases+
+  "): on this case set a better choice of action cannot add verified recoveries; it can only change the compute spent.";})();
 // tables
 function table(parent, head, rows, numeric){const tb=h("table",null,parent),tr=h("tr",null,h("thead",null,tb));
  head.forEach((x,i)=>h("th",x,tr,numeric[i]?"n":""));const body=h("tbody",null,tb);
@@ -221,14 +245,34 @@ function table(parent, head, rows, numeric){const tb=h("table",null,parent),tr=h
  table(document.getElementById("ptable"),["policy","verified","verified fraction","total CPU-s","mean CPU-s/case","CPU-s per verified","wasted attempts","converged but rejected","abstentions"],rows,[0,1,1,1,1,1,1,1,1]);
  const am=D.desc.action_matrix;table(document.getElementById("mtable"),["action","applicable","verified","verified within limit","converged but rejected","converged, verification incomplete","median CPU-s"],
  Object.keys(am).map(a=>[a,String(am[a].applicable),String(am[a].verified),String(am[a].verified_within_limit),String(am[a].converged_but_rejected),String(am[a].converged_incomplete),fmt(am[a].median_cost_s,1)]),[0,1,1,1,1,1,1]);})();
+const STATE={verification_passed:["verified","ok"],recovered_verified:["recovered, verified","ok"],
+ verification_failed:["converged, rejected","bad"],not_recovered:["not recovered","bad"],
+ not_applicable:["did not converge","neu"],converged_verification_incomplete:["converged, verification incomplete","warn"]};
+function pill(state,parent){const v=STATE[state]||[state||"-","neu"];return h("span",v[0],parent,"pill "+v[1]);}
+function idText(x,parent){String(x).split("_").forEach((p,i,a)=>{parent.appendChild(document.createTextNode(p+(i<a.length-1?"_":"")));if(i<a.length-1)parent.appendChild(document.createElement("wbr"));});}
+function trail(view,c,polName,dec){view.replaceChildren();const hd=h("div",null,view,"hd");const b=h("b",null,hd);idText(c.case_id,b);
+ h("span",polName,hd,"kind");pill(c.final_state,hd);h("span",fmt(Number(c.cost_s),1)+" CPU-s",hd,"kind");
+ if(!dec.length){h("p","No decision recorded (baseline verified, or no supported action).",view,"note");return;}
+ dec.forEach((d,i)=>{const st=h("div",null,view,"step"),top=h("div",null,st,"top");h("span","#"+(i+1),top,"num");
+  h("span",d.kind,top,"kind");if(d.action)h("span",d.action,top,"act");if(d.outcome)pill(d.outcome,top);
+  h("span",d.cost_s===null||d.cost_s===undefined?"-":Number(d.cost_s).toFixed(1)+" CPU-s",top,"cost");
+  const k=d.card||{},dl=h("dl",null,st);const row=(t,v)=>{if(v===undefined||v===null||v==="")return;h("dt",t,dl);h("dd",String(v),dl);};
+  row("why",k.why_ranked);if(k.abstained)row("abstained",k.abstain_reason||"yes");row("stop reason",k.reason);
+  const se=k.supporting_experiments;if(se&&typeof se==="object")row("support",se.count?se.count+" comparable cases"+(se.verified!==undefined?", "+se.verified+" verified":""):(se.note||"none"));
+  if(k.estimated_cost_s!==undefined&&k.estimated_cost_s!==null)row("expected cost",fmt(k.estimated_cost_s,1)+" CPU-s");
+  if(k.rules_fired&&k.rules_fired.length)row("rules fired",k.rules_fired.join(", "));
+  const det=h("details",null,st);h("summary","raw record",det);h("pre",JSON.stringify(d,null,1),det);});}
 (function(){const fam=document.getElementById("fam"),pol=document.getElementById("pol"),host=document.getElementById("ctable"),view=document.getElementById("cardview");
  [...new Set(D.cases.map(c=>c.family))].sort().forEach(f=>{const o=h("option",f,fam);o.value=f;});
  function render(){host.replaceChildren();const rows=D.cases.filter(c=>c.policy===pol.value&&(!fam.value||c.family===fam.value));
-  const tb=h("table",null,host),tr=h("tr",null,h("thead",null,tb));["case","baseline category","final state","CPU-s","actions"].forEach((x,i)=>h("th",x,tr,i===3?"n":""));
-  const body=h("tbody",null,tb);rows.forEach(c=>{const r=h("tr",null,body,"case");r.tabIndex=0;[c.case_id,c.baseline_category,c.final_state,fmt(Number(c.cost_s),1),c.actions.replaceAll("|"," > ")].forEach((x,i)=>h("td",x,r,i===3?"n":""));
+  const tb=h("table",null,host),tr=h("tr",null,h("thead",null,tb));["case","baseline category","final state","CPU-s","actions tried"].forEach((x,i)=>h("th",x,tr,i===3?"n":""));
+  const body=h("tbody",null,tb);let first=null;rows.forEach(c=>{const r=h("tr",null,body,"case");r.tabIndex=0;
+   idText(c.case_id,h("td",null,r,"id"));const bc=h("td",String(c.baseline_category||"-").replaceAll("_"," "),r);bc.title=c.baseline_category;pill(c.final_state,h("td",null,r));
+   h("td",fmt(Number(c.cost_s),1),r,"n");h("td",c.actions?c.actions.split("|").join(" › "):"-",r);
    const show=()=>{body.querySelectorAll("tr.sel").forEach(x=>x.classList.remove("sel"));r.classList.add("sel");
-    const dec=((D.decisions[c.case_id]||{})[pol.value])||[];view.textContent=c.case_id+"  ["+pol.value+"]\n\n"+(dec.length?dec.map((d,i)=>`#${i+1} ${d.kind} ${d.action||""} -> ${d.outcome||""}  (${d.cost_s===null?"-":Number(d.cost_s).toFixed(1)} CPU-s)\n`+JSON.stringify(d.card,null,1)).join("\n\n"):"no decision recorded (baseline verified or guarded)");};
-   r.addEventListener("click",show);r.addEventListener("keydown",e=>{if(e.key==="Enter")show();});});}
+    trail(view,c,pol.options[pol.selectedIndex].text,((D.decisions[c.case_id]||{})[pol.value])||[]);};
+   r.addEventListener("click",show);r.addEventListener("keydown",e=>{if(e.key==="Enter")show();});if(!first)first=show;});
+  if(first)first();else view.textContent="No case for this filter.";}
  fam.addEventListener("change",render);pol.addEventListener("change",render);render();})();
 document.getElementById("theme").addEventListener("click",()=>{const r=document.documentElement;
  const dark=r.getAttribute("data-theme")==="dark"||(!r.hasAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);

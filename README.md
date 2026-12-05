@@ -1,31 +1,149 @@
+<div align="center">
+
 # ConvergeLab
 
-**An experimental, failure-signature-guided recovery workflow for failed nonlinear
-finite-element runs.** Local, open source (BSD-3-Clause), solver independent by
-design, with one real adapter: **CalculiX ccx 2.21**.
+**An experimental, failure-signature-guided recovery workflow for failed nonlinear finite-element runs.**
+
+Read why a run failed from its own logs, try a purely numerical fix with the physics frozen,
+and accept the result only if it passes verification.
+
+[![Licence: BSD-3-Clause](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
+![Solver: CalculiX 2.21](https://img.shields.io/badge/solver-CalculiX%202.21-2e7d32)
+![Data stays local](https://img.shields.io/badge/data-stays%20local-555555)
+![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
+
+<img src="docs/images/demo.gif" width="900" alt="Terminal session: convergelab analyzes a CalculiX run that stopped at 78 % of its load, recommends conservative incrementation, previews the two-line input change with the physics fingerprint unchanged, then runs it and reports a verified recovery in a new run directory.">
+
+<sub>Recorded session: every line of output is real output of ConvergeLab and CalculiX 2.21 on a failed benchmark run
+(<a href="docs/demo/README.md">how it was recorded</a>).</sub>
+
+</div>
+
+## What it does
 
 When an incremental nonlinear analysis stops (too many cutbacks, minimum
 increment, singular matrix, crash), ConvergeLab:
 
-1. parses the run's own logs into a documented **failure signature** (27 features,
-   each with formula, units, source and missing-value reason) and an
-   evidence-based **category** (infrastructure / nonlinear solver / invalid input /
-   physical instability *suspected* / unknown);
-2. proposes **numerical** recovery actions that the adapter can actually execute,
-   with the physical model frozen (geometry, material, friction, boundary
-   conditions, load history, mesh, tolerances: checked by a fingerprint);
-3. runs them -- only on request -- in fresh **immutable run directories** under a
-   per-case **budget**;
-4. accepts a result only if it is **verified** (converged *and* every required
-   check passed); "converged, verification incomplete" is never counted as a
-   recovery;
-5. records cases, attempts, signatures, verifications and every decision with its
-   rationale in a local SQLite database.
+1. **diagnoses** it: parses the run's own logs into a documented **failure
+   signature** (27 features, each with formula, units, source and
+   missing-value reason) and an evidence-based **category** (infrastructure /
+   nonlinear solver / invalid input / physical instability *suspected* /
+   unknown);
+2. **proposes** **numerical** recovery actions that the adapter can actually
+   execute, with the physical model frozen (geometry, material, friction,
+   boundary conditions, load history, mesh, tolerances: checked by a
+   fingerprint);
+3. **runs** them, only on request, in fresh **immutable run directories**
+   under a per-case **budget**;
+4. **verifies** before accepting: a result counts only if it converged *and*
+   passed every required check; "converged, verification incomplete" is never
+   counted as a recovery;
+5. **records** cases, attempts, signatures, verifications and every decision
+   with its rationale in a local SQLite database.
+
+```mermaid
+flowchart LR
+  A["Failed run<br/>(its own logs)"] --> B["Failure<br/>signature"]
+  B --> C["Policy picks a<br/>numerical action"]
+  C --> D["Run in a new<br/>immutable directory"]
+  D --> E{"Verified?"}
+  E -- yes --> F(["Accept"])
+  E -- no --> G{"Budget<br/>left?"}
+  G -- yes --> C
+  G -- no --> H(["Stop and hand<br/>to the engineer"])
+```
 
 Three policies are implemented and compared on the same cases and budget:
-**A** fixed sequence, **B** evidence rules, **C** history-guided nearest-neighbour
-ranking with abstention. See [Results](#results) -- the comparison is reported as
-measured, including where the experimental policy does not help.
+**A** fixed sequence, **B** evidence rules, **C** history-guided
+nearest-neighbour ranking with abstention.
+
+### What it never does automatically
+
+| never | why |
+|---|---|
+| remove friction, soften materials or contact, change the target load | that changes the problem, not the numerics (such actions are preview only) |
+| relax acceptance tolerances | a recovered result must meet the same criteria |
+| add artificial stabilization or switch a static analysis to explicit dynamics | changes the physics |
+| overwrite the original input or results | every attempt runs in a new, read-only run directory |
+| send models or logs anywhere | everything stays on the local disk |
+
+Execution is a **dry run by default**: nothing is executed without `--execute`.
+
+## The dashboard
+
+One static HTML file with its data embedded (no server, no network requests).
+Open `results/dashboard.html` (experiment 1) or `results/exp2/dashboard.html`
+(experiment 2) in a browser.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+  <img src="docs/images/dashboard-light.png" alt="Dashboard for experiment 2: 305 benchmark cases, 48 recovery cases, 43 recoverable by one action; policies A, B and C each verify 43 recoveries, equal to the oracle bound; budget sweep chart.">
+</picture>
+
+Every case opens its **decision trail**: what was tried, why, at what cost, and
+what verification said. Below, policy B on a ring case: the first attempt
+converged but was **rejected by verification**, the second did not converge,
+the third was verified.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cases-dark.png">
+  <img src="docs/images/cases-light.png" alt="Case table with status labels and the decision trail of one case: newton_patience converged but rejected, line_search_wide did not converge, inc_conservative_patience verified.">
+</picture>
+
+## Quick start
+
+```bash
+git clone https://github.com/Hazem-NEFZI/convergelab.git
+```
+
+```bash
+cd convergelab
+```
+
+```bash
+pip install -e ".[test]"
+```
+
+Diagnose a failed CalculiX run that ships with the tests (no solver needed):
+
+```bash
+convergelab analyze tests/fixtures/calculix/increment_below_minimum
+```
+
+Get a recommendation card, then see the exact input change it would make:
+
+```bash
+convergelab recommend tests/fixtures/calculix/increment_below_minimum --deck tests/fixtures/calculix/increment_below_minimum/job.inp
+```
+
+```bash
+convergelab preview tests/fixtures/calculix/increment_below_minimum/job.inp --action inc_very_conservative
+```
+
+With CalculiX installed, `convergelab recover <deck> --baseline-run <run_dir> --execute`
+runs the recovery loop. See [Install](#install) and [Use](#use).
+
+## Results at a glance
+
+Two benchmark experiments on generated 2D compression/contact models solved
+with CalculiX (the second pre-registered). Full details in [Results](#results).
+
+| | experiment 1 | experiment 2 |
+|---|---|---|
+| benchmark cases | 168 | 305 |
+| recovery cases (did not converge, or rejected by verification) | 78 | 48 |
+| recoverable by any numerical action | 5 | 43 |
+| verified recoveries, A / B / C / oracle | 5 / 5 / 5 / 5 | 43 / 43 / 43 / 43 |
+| total CPU-s, A / B / C / oracle | 1376 / 1310 / 1376 / 14 | 140 / 175 / 140 / 108 |
+| converged runs rejected by verification (as submitted) | 9 of 99 | 4 of 261 |
+
+**Plainly:** the signature-guided policies (B, C) never recovered more cases
+than the fixed sequence (A), because one conservative incrementation action
+recovered every case that any action could recover. The value measured here is
+in **verification** (rejecting "converged" but wrong results) and in **knowing
+when to stop** (in experiment 1, A spends 1362 of its 1376 CPU-s on cases that
+no action can recover).
 
 > Scope. The benchmark is 2D compression of rubber-like blocks and rings with
 > penalty contact and friction, with illustrative material values. It contains
@@ -330,8 +448,8 @@ The benchmark therefore uses full reruns only.
 
 ## Test status
 
-`python -m pytest -q`: **99 passed** (91 without the solver, 8 integration tests
-with the real `ccx` 2.21), on 2026-12-04 in this environment.
+`python -m pytest -q`: **100 passed** (92 without the solver, 8 integration tests
+with the real `ccx` 2.21), on 2026-12-05 in this environment.
 
 ## Repository layout
 
@@ -352,7 +470,8 @@ src/convergelab/
   data/               frozen tolerances and default budget
 tests/                unit + integration tests, real CalculiX fixtures (PROVENANCE.md)
 docs/                 adapter guide, configuration, schema, features, verification,
-                      policies, protocol, provenance, research note, French report
+                      policies, protocol, provenance, research note, French report;
+                      images/ (README screenshots), demo/ (recorded demo session)
 examples/             import-format example, budget, verification context
 results/              generated results (JSON, CSV, Markdown, dashboard); results/exp2/ for experiment 2
 ```
