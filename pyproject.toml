@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "convergelab"
-version = "2.0.0"
+version = "2.1.0"
 description = "Experimental, solver-independent orchestration for investigating and recovering failed nonlinear FE runs (CalculiX reference adapter)."
 readme = "README.md"
 license = {text = "BSD-3-Clause"}

@@ -1,12 +1,12 @@
 {
  "action_costs": {
-  "fixed_increments": 4.69853575050001,
-  "inc_conservative": 2.5259387975000025,
-  "inc_conservative_patience": 2.754165507499995,
-  "inc_very_conservative": 5.275990953499977,
-  "line_search_wide": 5.501708120999992,
-  "linear_solver_alt": 4.646594036499982,
-  "newton_patience": 2.975674942000006
+  "fixed_increments": 3.9912488079999937,
+  "inc_conservative": 2.4640201040000007,
+  "inc_conservative_patience": 2.9104665150000026,
+  "inc_very_conservative": 5.214141646,
+  "line_search_wide": 5.538473262999995,
+  "linear_solver_alt": 4.9409794174999995,
+  "newton_patience": 2.768582465000012
  },
  "actions": [
   "inc_conservative",
@@ -21,42 +21,42 @@
  "format": "convergelab-policy/1",
  "model": "action_success",
  "name": "policy_d",
- "p_stop": 0.0,
+ "p_stop": 0.03,
  "selection": [
   {
    "beta": 0.0,
-   "inner_cost_s": 1443.043,
-   "inner_verified": 48,
+   "inner_cost_s": 2489.272,
+   "inner_verified": 53,
    "p_stop": 0.0
   },
   {
    "beta": 0.0,
-   "inner_cost_s": 957.991,
-   "inner_verified": 47,
+   "inner_cost_s": 2083.728,
+   "inner_verified": 53,
    "p_stop": 0.03
   },
   {
    "beta": 0.0,
-   "inner_cost_s": 457.958,
-   "inner_verified": 46,
+   "inner_cost_s": 895.069,
+   "inner_verified": 49,
    "p_stop": 0.1
   },
   {
    "beta": 1.0,
-   "inner_cost_s": 1433.446,
-   "inner_verified": 48,
+   "inner_cost_s": 2450.951,
+   "inner_verified": 53,
    "p_stop": 0.0
   },
   {
    "beta": 1.0,
-   "inner_cost_s": 948.395,
-   "inner_verified": 47,
+   "inner_cost_s": 2053.232,
+   "inner_verified": 53,
    "p_stop": 0.03
   },
   {
    "beta": 1.0,
-   "inner_cost_s": 458.557,
-   "inner_verified": 46,
+   "inner_cost_s": 893.776,
+   "inner_verified": 49,
    "p_stop": 0.1
   }
  ]

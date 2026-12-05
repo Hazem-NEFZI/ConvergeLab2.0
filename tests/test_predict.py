@@ -180,6 +180,38 @@ def test_json_models_reproduce_scikit_learn():
         assert 0.0 <= m.predict(x) <= 1.0
 
 
+def test_constant_training_input_cannot_dominate_a_logistic_model():
+    """Regression test for the experiment-3 defect (results/exp3/NOTES.md): a training input that is constant up
+    to floating-point noise must get a zero coefficient, and standardized inputs are clipped."""
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("sklearn")
+    from convergelab.predict import train
+    rng = np.random.default_rng(1)
+    n = 200
+    c0 = 4.943453293896495
+    rows = [{"a": float(a), "c": c0 + (4e-15 if i % 2 else 0.0)} for i, a in enumerate(rng.normal(size=n))]
+    assert np.std([r["c"] for r in rows]) > 0  # the noise the 2.0 scaler kept
+    y = [int(r["a"] + 0.3 * rng.normal() > 0) for r in rows]
+    f = train.fit_candidate({"kind": "logistic", "C": 0.3}, train._matrix(rows, ["a", "c"]), np.asarray(y),
+                            np.ones(n), ("a", "c"))
+    doc = json.loads(json.dumps(train.export("toy", f, {"a": 1.0, "b": 0.0}, {})))
+    assert train.check_export(doc, f, rows) < 1e-9
+    assert doc["coef"][1] == 0.0 and doc["clip_z"] == 5.0
+    m = Model(doc)
+    assert m.raw({"a": 0.5, "c": 4.64}) == pytest.approx(m.raw({"a": 0.5, "c": c0}), abs=1e-12)
+    bound = abs(doc["intercept"]) + 5.0 * sum(abs(c) for c in doc["coef"])
+    assert abs(m.raw({"a": 1e9, "c": -1e9})) <= bound + 1e-9
+    assert all(e["feature"] != "c" for e in m.explain({"a": 0.5, "c": 4.64}))
+
+
+def test_models_without_clip_keep_their_frozen_arithmetic():
+    doc = {"format": "convergelab-model/1", "name": "old", "kind": "logistic", "inputs": ["a"], "impute": {"a": 0.0},
+           "missing_flags": [], "range": {"a": [0.0, 1.0]}, "scale": {"mean": [0.5], "std": [1e-13]},
+           "coef": [-3.5e-7], "intercept": 0.25, "calibration": {"a": 1.0, "b": 0.0}, "card": {}}
+    m = Model(doc)
+    assert m.raw({"a": 0.2}) == 0.25 + (-3.5e-7) * (0.2 - 0.5) / 1e-13  # no clip: unchanged 2.0 behaviour
+
+
 def test_model_file_is_data_not_code():
     with pytest.raises(ValueError):
         Model({"format": "something-else"})

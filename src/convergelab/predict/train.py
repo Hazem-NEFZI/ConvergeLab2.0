@@ -170,17 +170,38 @@ def _expand(X, inputs, prep):
     return np.hstack([Xi] + extra) if extra else Xi
 
 
+# Logistic models (2.1): an input whose training values span less than CONST_TOL x max(1, |median|) gets a zero
+# coefficient, and standardized inputs are clipped to [-CLIP_Z, CLIP_Z] in training and scoring.  Without the first,
+# a constant input with floating-point spread (std 1e-13) kept a 1e-13 scale and new decks drove it to 1e12
+# standard deviations (experiment 3, results/exp3/NOTES.md).  Fixed in docs/experiment4_protocol.md before training.
+CONST_TOL = 1e-9
+CLIP_Z = 5.0
+
+
+def _standardize(Xe, mu, sd, clip):
+    import numpy as np
+    Z = (Xe - mu) / sd
+    return np.clip(Z, -clip, clip) if clip is not None else Z
+
+
 class Fitted:
     """A fitted candidate: preprocessing + scikit-learn estimator; raw() gives log-odds."""
 
-    def __init__(self, cand, inputs, prep, est, scale=None):
-        self.cand, self.inputs, self.prep, self.est, self.scale = cand, inputs, prep, est, scale
+    def __init__(self, cand, inputs, prep, est, scale=None, clip=None):
+        self.cand, self.inputs, self.prep, self.est, self.scale, self.clip = cand, inputs, prep, est, scale, clip
 
     def raw(self, X):
         Xe = _expand(X, list(self.inputs), self.prep)
         if self.scale is not None:
-            Xe = (Xe - self.scale[0]) / self.scale[1]
+            Xe = _standardize(Xe, self.scale[0], self.scale[1], self.clip)
         return self.est.decision_function(Xe)
+
+
+def constant_columns(Xe):
+    """Columns whose values span less than CONST_TOL x max(1, |median|) (no information in this training set)."""
+    import numpy as np
+    span = Xe.max(axis=0) - Xe.min(axis=0)
+    return span <= CONST_TOL * np.maximum(1.0, np.abs(np.median(Xe, axis=0)))
 
 
 def fit_candidate(cand: Dict[str, Any], X, y, w, inputs, seed: int = SEED) -> Fitted:
@@ -190,12 +211,16 @@ def fit_candidate(cand: Dict[str, Any], X, y, w, inputs, seed: int = SEED) -> Fi
     prep = _prep(X, list(inputs))
     Xe = _expand(X, list(inputs), prep)
     if cand["kind"] == "logistic":
+        const = constant_columns(Xe)
         mu = Xe.mean(axis=0)
         sd = Xe.std(axis=0)
-        sd[sd == 0] = 1.0
+        sd[(sd == 0) | const] = 1.0
+        Z = _standardize(Xe, mu, sd, CLIP_Z)
+        Z[:, const] = 0.0
         est = LogisticRegression(C=cand["C"], max_iter=20000, tol=1e-10)
-        est.fit((Xe - mu) / sd, y, sample_weight=w)
-        return Fitted(cand, inputs, prep, est, (mu, sd))
+        est.fit(Z, y, sample_weight=w)
+        est.coef_[0, const] = 0.0  # already ~0 (all-zero column); exactly 0 so that new values cannot matter
+        return Fitted(cand, inputs, prep, est, (mu, sd), CLIP_Z)
     est = GradientBoostingClassifier(n_estimators=cand["n_estimators"], max_depth=cand["max_depth"],
                                      learning_rate=0.05, subsample=0.8, min_samples_leaf=5, random_state=seed)
     est.fit(Xe, np.asarray(y), sample_weight=np.asarray(w))
@@ -243,6 +268,8 @@ def export(name: str, f: Fitted, calibration: Dict[str, float], card: Dict[str, 
     if f.cand["kind"] == "logistic":
         doc.update(scale={"mean": f.scale[0].tolist(), "std": f.scale[1].tolist()},
                    coef=f.est.coef_[0].tolist(), intercept=float(f.est.intercept_[0]))
+        if f.clip is not None:
+            doc["clip_z"] = float(f.clip)
         return doc
     est = f.est
     trees = []

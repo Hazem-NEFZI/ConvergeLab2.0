@@ -93,6 +93,17 @@ class Model:
             vals.append(1.0 if _val(x, n) is None else 0.0)
         return vals
 
+    def _logistic_terms(self, r: List[float]) -> List[float]:
+        """coefficient x standardized input, per column.  Models with ``clip_z`` (2.1 and later) clip the
+        standardized input to [-clip_z, clip_z], as in their training; models without it (2.0) are scored with
+        exactly the arithmetic they were frozen with."""
+        mu, sd, coef = self.doc["scale"]["mean"], self.doc["scale"]["std"], self.doc["coef"]
+        cz = self.doc.get("clip_z")
+        if cz is None:
+            return [c * (v - m) / s for c, v, m, s in zip(coef, r, mu, sd)]
+        cz = float(cz)
+        return [c * max(-cz, min(cz, (v - m) / s)) for c, v, m, s in zip(coef, r, mu, sd)]
+
     def raw(self, x: Mapping[str, Any]) -> float:
         """Uncalibrated score (log-odds)."""
         k = self.kind
@@ -105,9 +116,7 @@ class Model:
             return math.log(p / (1 - p))
         r = self.row(x)
         if k == "logistic":
-            mu, sd = self.doc["scale"]["mean"], self.doc["scale"]["std"]
-            return float(self.doc["intercept"]) + sum(c * (v - m) / s for c, v, m, s in
-                                                      zip(self.doc["coef"], r, mu, sd))
+            return float(self.doc["intercept"]) + sum(self._logistic_terms(r))
         if k == "gbt":
             r32 = [_f32(v) for v in r]
             tot = 0.0
@@ -138,9 +147,7 @@ class Model:
             r = self.row(x)
             per_col = [0.0] * len(self.columns)
             if self.kind == "logistic":
-                mu, sd = self.doc["scale"]["mean"], self.doc["scale"]["std"]
-                for i, (c, v, m, s) in enumerate(zip(self.doc["coef"], r, mu, sd)):
-                    per_col[i] = c * (v - m) / s
+                per_col = self._logistic_terms(r)
             else:
                 r32 = [_f32(v) for v in r]
                 lr = float(self.doc["learning_rate"])

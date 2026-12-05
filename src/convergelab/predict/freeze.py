@@ -1,4 +1,4 @@
-"""Freeze manifest for the shipped models (written before the experiment-3 outcomes are read).
+"""Freeze manifest for the shipped models (written before the held-out outcomes are read).
 
 ``FROZEN.json`` records the SHA-256 of every model file and of every source file
 that turns inputs into features, scores, policy decisions or evaluation metrics.

@@ -1,1 +1,1 @@
-{"calibration":{"a":1.0,"b":0.0},"card":{"label":"baseline: training prevalence","trained_on":["exp1","exp2"]},"format":"convergelab-model/1","inputs":[],"kind":"constant","name":"baseline_watch_prevalence","p":0.510731319554849}
+{"calibration":{"a":1.0,"b":0.0},"card":{"label":"baseline: training prevalence","trained_on":["exp1","exp2","exp3"]},"format":"convergelab-model/1","inputs":[],"kind":"constant","name":"baseline_watch_prevalence","p":0.6121704991587212}
