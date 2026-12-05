@@ -1,9 +1,11 @@
 # The local app (`convergelab app`)
 
-A dashboard for the prediction layer that runs on your own computer: check a deck before
-running it, follow a run's early-warning score live, diagnose a failed run, and run the
-recovery loop. It is a small Python web server and one page of plain JavaScript. There is
-no build step, no external library, and no network request leaves the computer.
+A dashboard that runs on your own computer: check a deck before running it, follow a
+run's early-warning score live, diagnose a failed run, run the recovery loop, and, in the
+**Lab**, run every other ConvergeLab workflow (benchmarks, datasets, training, held-out
+evaluation, policy comparison, reports, exports, solver checks). It is a small Python web
+server and one page of plain JavaScript. There is no build step, no external library, and
+no network request leaves the computer.
 
 ```bash
 convergelab app
@@ -28,6 +30,7 @@ The command prints a session URL and opens it in your browser. Useful options:
 | **Diagnose run** | failure category with its evidence, chance of recovery, the next step of policies A, B and D, the early-warning history, the ranked numerical changes | `convergelab diagnose run_dir` |
 | **Run & recover** | starts CalculiX on a deck with a live early-warning chart and a Stop button; or runs the recovery loop (policy A, B or D) attempt by attempt; or watches a run started elsewhere | `convergelab watch run_dir`, `convergelab recover deck.inp --execute` |
 | **Models** | for each model: what it predicts, cross-validation against its baselines, reliability diagram, operating point, candidates, inputs; the held-out experiments and the policy results | `convergelab models --all` |
+| **Lab** | every other command, run as a background job with its live output, its exact command line, its outputs and a Stop button; the choice of the models the app scores with | see below |
 
 Every score shows:
 
@@ -38,6 +41,50 @@ Every score shows:
   SHA-256 must match). A custom bundle therefore always shows *pending*;
 * the inputs that pushed it toward failure (red) or toward success (blue);
 * the inputs outside the training range, and the inputs that were missing.
+
+## Lab
+
+Each tool of the Lab is one `convergelab` command. The page shows the exact command, so
+you can repeat it in a terminal or a script.
+
+| group | tool | command |
+|---|---|---|
+| Make data | Run a benchmark (starts the solver) | `convergelab benchmark` |
+| | Import a run | `convergelab import` |
+| | Build a training dataset | `convergelab dataset` |
+| Models | Train models (needs `pip install -e ".[train]"`) | `convergelab train` |
+| | Held-out evaluation | `convergelab holdout` |
+| Results | Compare recovery policies | `convergelab compare` |
+| | Write the report | `convergelab report` |
+| | Write the static dashboard | `convergelab dashboard` |
+| | Export a table to CSV | `convergelab export` |
+| Solver | Verify the solver (starts the solver) | `convergelab stage1` |
+| | Adapter capabilities | `convergelab info` |
+
+When a tool finishes, the page offers the next step with the paths filled in: a finished
+benchmark leads to *Build a training dataset*, a dataset to *Train models*, trained models
+to *Use these models in the app* or *Held-out evaluation*.
+
+**Your own models.** *Models used by the app* switches every score of the app to another
+model folder, and back to the shipped models. Models you trained have no held-out result
+of their own, so their scores show *pending* until you evaluate them.
+
+**Rules.**
+
+* The page sends the values of a fixed list of fields. The server checks each value and
+  builds the command itself; it never runs a command line or a shell. Every path is made
+  absolute, so no value can be read as an option.
+* Outputs go to new paths only. A tool whose output file or folder already exists is
+  refused, so earlier results are never overwritten. A benchmark work folder is the one
+  exception: give the folder of an interrupted benchmark to resume it. The runner then
+  runs only what is missing.
+* One job runs at a time. A tool running next to a benchmark would slow its solver runs
+  and could change which of them reach their time limit.
+* *Stop* ends the command and every solver process it started. The command and its worker
+  processes are stopped first, so a stopped solver run is never recorded as a result.
+  Closing the app (Ctrl+C) stops a running job in the same way.
+* Tools that start the solver need the confirmation box, and are unavailable with
+  `--no-execute`. The shipped, frozen models can never be the output of training.
 
 ## Security
 
@@ -53,6 +100,8 @@ The app can start solver processes, so it is guarded like a local admin tool:
   page builds every element through the DOM API, never from HTML strings;
 * a solver starts only after you tick the confirmation box, and never when the app was
   started with `--no-execute`;
+* Lab tools run `python -m convergelab` with arguments the server builds from checked
+  fields, without a shell (see *Lab* above);
 * uploaded files must have whitelisted names and endings. Each upload goes to a new
   directory inside a temporary folder that is deleted when the app stops. Every run gets
   a new run directory, and your deck is only read.

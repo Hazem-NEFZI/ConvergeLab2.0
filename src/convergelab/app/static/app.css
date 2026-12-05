@@ -216,3 +216,19 @@ pre.diff .add { color: var(--good); } pre.diff .del { color: var(--crit); } pre.
 table.t.clickable tbody tr { cursor: pointer; }
 table.t.clickable tbody tr:hover, table.t.clickable tbody tr:focus { background: var(--surface2); outline: none; }
 table.t.clickable tbody tr:focus-visible { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* ---------------------------------------------------------------- lab */
+.g-lab { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
+@media (max-width: 900px) { .g-lab { grid-template-columns: minmax(0, 1fr); } }
+.toolnav { display: grid; gap: 14px; }
+.toolgroup { display: grid; gap: 2px; }
+.toolgroup-t { font-size: 12px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .03em; margin: 0 0 4px 10px; }
+.toolbtn { text-align: left; border: 1px solid transparent; background: none; color: var(--text); font: inherit; font-size: 14px;
+           padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+.toolbtn:hover { background: var(--surface2); }
+.toolbtn.on { background: var(--info-bg); border-color: var(--accent); font-weight: 600; }
+.toolbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+textarea.input { height: auto; min-height: 78px; padding: 8px 11px; resize: vertical; line-height: 1.45; }
+pre.log.cmd { white-space: pre-wrap; overflow-wrap: anywhere; max-height: none; }
+.stack-s { grid-template-columns: minmax(0, 1fr); }
+.row > .mono, .evlist .mono { overflow-wrap: anywhere; min-width: 0; }

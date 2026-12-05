@@ -16,6 +16,8 @@
            jobId: null, job: null },
     watch: { dir: '', on: false, res: null, err: null },
     models: { res: null, err: null, busy: false },
+    lab: { tools: null, err: null, loading: false, sel: 'benchmark', values: {}, confirm: false, busy: false, startErr: null,
+           jobId: null, job: null, pollErr: null, jobs: null, useDir: '', modelsErr: null },
     preview: null,
   };
 
@@ -1194,6 +1196,211 @@
     return h('div', { class: 'stack' }, out);
   }
 
+  // ---------------- lab: every command-line workflow, run here as a background job
+  let labTimer = null;
+  const JOB_LEVEL = { running: 'info', queued: 'info', done: 'ok', stopped: 'warning', error: 'error' };
+  const shq = a => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(a) ? a : "'" + String(a).replace(/'/g, "'\\''") + "'");
+  async function loadLab() {
+    const L = S.lab;
+    if (L.tools || L.loading) return;
+    L.loading = true;
+    try { L.tools = await api('GET', '/api/lab'); L.err = null; } catch (e) { L.err = e.message; }
+    L.loading = false;
+    if (S.view === 'lab') render();
+  }
+  async function loadLabJobs() {
+    try { S.lab.jobs = (await api('GET', '/api/jobs')).jobs.filter(j => j.kind === 'lab'); } catch (e) { /* optional list */ }
+    renderInto('labjobs', labJobsContent());
+  }
+  const labTool = name => ((S.lab.tools && S.lab.tools.tools) || []).find(t => t.name === name);
+  function labVals(name) {
+    const L = S.lab;
+    if (!L.values[name]) {
+      const v = {};
+      ((labTool(name) || {}).fields || []).forEach(f => { v[f.name] = f.default == null ? (f.kind === 'bool' ? false : '') : f.default; });
+      L.values[name] = v;
+    }
+    return L.values[name];
+  }
+  function labField(t, f) {
+    const v = labVals(t.name), id = `lab-${t.name}-${f.name}`;
+    const set = x => { v[f.name] = x; };
+    if (f.kind === 'bool') {
+      return h('label', { class: 'check' }, h('input', { id, type: 'checkbox', checked: v[f.name] ? true : null, onchange: e => set(e.target.checked) }),
+        h('span', null, f.label, f.help ? h('span', { class: 'muted' }, ' · ' + f.help) : null));
+    }
+    let ctl;
+    if (f.kind === 'choice') {
+      ctl = h('select', { id, class: 'input', onchange: e => set(e.target.value) },
+        f.choices.map(c => h('option', { value: c, selected: c === v[f.name] ? true : null }, c)));
+    } else if (f.kind === 'in_dirs') {
+      ctl = h('textarea', { id, class: 'input mono', rows: '3', spellcheck: 'false', autocomplete: 'off', placeholder: f.placeholder || '', oninput: e => set(e.target.value) });
+      ctl.value = Array.isArray(v[f.name]) ? v[f.name].join('\n') : (v[f.name] || '');
+    } else if (f.kind === 'int' || f.kind === 'float') {
+      ctl = h('input', { id, class: 'input', type: 'number', min: String(f.min), max: String(f.max), step: f.kind === 'int' ? '1' : 'any',
+        value: String(v[f.name]), oninput: e => set(e.target.value) });
+    } else {
+      ctl = input(id, v[f.name], set, f.placeholder || '', startLab);
+    }
+    return h('div', { class: 'field' }, h('label', { class: 'lbl', for: id }, f.label + (f.required ? '' : ' (optional)')), ctl,
+      f.help ? h('div', { class: 'hint' }, f.help) : null);
+  }
+  function setLabVals(name, vals) {
+    Object.assign(labVals(name), vals);
+    Object.assign(S.lab, { sel: name, startErr: null, confirm: false });
+    render();
+    window.scrollTo(0, 0);
+  }
+  async function startLab() {
+    const L = S.lab, t = labTool(L.sel);
+    if (!t || L.busy) return;
+    const values = {};
+    t.fields.forEach(f => { values[f.name] = labVals(t.name)[f.name]; });
+    L.busy = true; L.startErr = null; renderInto('labform', labForm());
+    try {
+      const j = await api('POST', '/api/lab', { tool: t.name, values, confirm: L.confirm === true });
+      Object.assign(L, { jobId: j.job, job: null, pollErr: null, confirm: false });
+      pollLab(); refreshStatus(); loadLabJobs();
+    } catch (e) { L.startErr = e.message; }
+    L.busy = false; render();
+  }
+  function pollLab() {
+    clearTimeout(labTimer);
+    const L = S.lab;
+    if (!L.jobId) return;
+    api('GET', '/api/jobs/' + L.jobId).then(j => {
+      L.job = j; L.pollErr = null;
+      const old = document.getElementById('lablog');
+      const keep = old ? { top: old.scrollTop, end: old.scrollTop + old.clientHeight >= old.scrollHeight - 8 } : { end: true };
+      renderInto('labjob', labJobContent());
+      const now = document.getElementById('lablog');
+      if (now) now.scrollTop = keep.end ? now.scrollHeight : keep.top;
+      if (j.state === 'running' || j.state === 'queued') labTimer = setTimeout(pollLab, 1500);
+      else { refreshStatus(); loadLabJobs(); renderInto('labform', labForm()); }
+    }).catch(e => { L.pollErr = e.message; renderInto('labjob', labJobContent()); labTimer = setTimeout(pollLab, 4000); });
+  }
+  async function stopLab() {
+    try { await api('POST', `/api/jobs/${S.lab.jobId}/stop`, {}); } catch (e) { S.lab.pollErr = e.message; }
+    pollLab();
+  }
+  async function useModels(dir) {
+    const L = S.lab;
+    L.modelsErr = null;
+    if (dir != null && !String(dir).trim()) { L.modelsErr = 'Give the path of a model folder.'; render(); return; }
+    try {
+      S.status = await api('POST', '/api/models/use', { dir });
+      Object.assign(S.models, { res: null, err: null });
+      L.tools = null; delete L.values.holdout;  // its default model folder follows the models in use
+      renderChips();
+    } catch (e) { L.modelsErr = e.message; }
+    render(); loadLab();
+  }
+  function labNext(j) {
+    const v = j.params.values || {}, outs = ((j.result || {}).outputs || []).map(o => o.path);
+    const b = (label, fn, primary) => h('button', { class: 'btn small' + (primary ? ' primary' : ''), type: 'button', onclick: fn }, label);
+    const next = {
+      benchmark: () => [b('Build a training dataset from it', () => setLabVals('dataset', { db: outs[1] }), true),
+        b('Compare recovery policies on it', () => setLabVals('compare', { db: outs[1] })),
+        b('Export a table', () => setLabVals('export', { db: outs[1] }))],
+      dataset: () => [b('Train models on it', () => setLabVals('train', { datasets: v.out }), true),
+        b('Use it as a held-out set', () => setLabVals('holdout', { test: v.out }))],
+      train: () => [b('Use these models in the app', () => useModels(v.out), true),
+        b('Evaluate them on a held-out set', () => setLabVals('holdout', { models: v.out, train: (v.datasets || []).join('\n') }))],
+      compare: () => [b('Write the static dashboard', () => setLabVals('dashboard', { results: outs[1], db: v.db }), true)],
+      import: () => [b('Export a table of this database', () => setLabVals('export', { db: v.db }))],
+    }[j.params.tool];
+    return next ? h('div', null, h('div', { class: 'lbl' }, 'Next'), h('div', { class: 'row' }, next())) : null;
+  }
+  function labJobContent() {
+    const L = S.lab, j = L.job;
+    if (!L.jobId) return h('span');
+    if (!j) return h('div', { class: 'card' }, L.pollErr ? errBox(L.pollErr) : [spinner(), ' starting…']);
+    const running = j.state === 'running' || j.state === 'queued';
+    const t = labTool(j.params.tool);
+    const title = (t ? t.title : j.params.tool) + ({ running: ': running', queued: ': starting', done: ': finished', stopped: ': stopped by you', error: ': failed' }[j.state] || '');
+    const outs = (j.result && j.result.outputs) || [];
+    const lines = j.output || [];
+    return h('div', { class: 'card stack' },
+      h('div', { class: 'row' }, tag(JOB_LEVEL[j.state] || 'info', j.state), h('h2', { class: 'grow' }, title), h('span', { class: 'spacer' }),
+        h('span', { class: 'small muted' }, `${fmt(j.elapsed_s, 1)} s`),
+        running ? h('button', { class: 'btn danger', type: 'button', onclick: stopLab, disabled: j.stop_requested ? true : null }, j.stop_requested ? 'Stopping…' : 'Stop') : null),
+      h('div', null, h('div', { class: 'lbl' }, 'Command (the same as in a terminal)'), h('pre', { class: 'log cmd' }, 'convergelab ' + (j.params.argv || []).map(shq).join(' '))),
+      j.error ? errBox(j.error) : null,
+      L.pollErr ? errBox(L.pollErr) : null,
+      j.params.tool === 'benchmark' && (running || j.state === 'stopped') ? h('p', { class: 'small muted' },
+        'Stop ends the benchmark and every solver run it started. Finished runs are kept in the work folder; start the benchmark again with the same work folder to run only what is missing.') : null,
+      outs.length ? h('div', null, h('div', { class: 'lbl' }, 'Outputs'), h('div', { class: 'evlist' }, outs.map(o =>
+        h('div', { class: 'row' }, o.exists ? tag('ok', 'written') : tag('none', 'not written'), h('span', { class: 'mono small' }, o.path))))) : null,
+      j.state === 'done' ? labNext(j) : null,
+      h('div', null,
+        h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'Output' + (j.output_dropped ? ` (latest lines; ${j.output_dropped} earlier lines dropped)` : '')), h('span', { class: 'spacer' }),
+          h('button', { class: 'btn small', type: 'button', onclick: () => saveFile(`convergelab_${j.params.tool}_${j.id}.txt`,
+            (j.log || []).concat(['', ...lines]).join('\n') + '\n', 'text/plain') }, 'Save log (.txt)')),
+        h('pre', { class: 'log', id: 'lablog', tabindex: '0', 'aria-label': 'command output' }, lines.length ? lines.join('\n') : (running ? '…' : '(no output)'))));
+  }
+  function labJobsContent() {
+    const L = S.lab, jobs = L.jobs || [];
+    return h('div', { class: 'card' }, h('h2', null, 'Jobs in this session'),
+      !jobs.length ? h('p', { class: 'small muted' }, 'None yet.') :
+        h('div', { class: 'tablewrap' }, h('table', { class: 't clickable' },
+          h('thead', null, h('tr', null, h('th', null, 'state'), h('th', null, 'tool'), h('th', { class: 'num' }, 'time'))),
+          h('tbody', null, jobs.map(x => {
+            const open = () => { Object.assign(L, { jobId: x.id, job: null, pollErr: null }); renderInto('labjob', labJobContent()); pollLab(); };
+            return h('tr', { tabindex: '0', title: 'Show this job', onclick: open, onkeydown: e => { if (e.key === 'Enter') open(); } },
+              h('td', null, tag(JOB_LEVEL[x.state] || 'info', x.state)), h('td', null, (labTool(x.tool) || {}).title || x.tool),
+              h('td', { class: 'num' }, `${fmt(x.elapsed_s, 0)} s`));
+          })))));
+  }
+  function modelsInUseCard() {
+    const st = S.status, L = S.lab;
+    if (!st) return h('div', { class: 'card' }, spinner());
+    return h('div', { class: 'card stack-s' }, h('h2', null, 'Models used by the app'),
+      h('div', { class: 'row' }, st.shipped_models ? tag('ok', 'shipped, frozen') : tag('info', 'your models'), h('span', { class: 'mono small' }, st.models_dir)),
+      h('p', { class: 'small muted' }, 'Every score in Check deck, Diagnose run and Run & recover comes from these models. Models you trained yourself have no held-out test result: their scores are marked "pending" until you evaluate them.'),
+      h('div', { class: 'row top' },
+        h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'usemodels' }, 'Model folder'),
+          input('usemodels', L.useDir, x => { L.useDir = x; }, '/path/to/my_models', () => useModels(L.useDir))),
+        h('div', null, h('label', { class: 'lbl' }, ' '), h('button', { class: 'btn', type: 'button', onclick: () => useModels(L.useDir) }, 'Use these models'))),
+      st.shipped_models ? null : h('div', null, h('button', { class: 'btn small', type: 'button', onclick: () => useModels(null) }, 'Back to the shipped models')),
+      L.modelsErr ? errBox(L.modelsErr) : null);
+  }
+  function labForm() {
+    const L = S.lab, t = labTool(L.sel);
+    if (!t) return h('div', { class: 'card' }, L.err ? errBox(L.err) : [spinner(), ' loading the tools…']);
+    const other = L.job && (L.job.state === 'running' || L.job.state === 'queued');
+    const block = t.unavailable || null;
+    return h('div', { class: 'card stack' },
+      h('div', null, h('div', { class: 'section-title' }, h('h2', null, t.title), t.solver ? tag('warning', 'starts the solver') : null),
+        h('p', { class: 'small muted' }, t.text)),
+      block ? banner('warning', 'Not available in this session', block) : null,
+      t.fields.length ? h('div', { class: 'stack' }, t.fields.map(f => labField(t, f))) : h('p', { class: 'small' }, 'Nothing to set.'),
+      h('p', { class: 'hint' }, `Relative paths start from ${L.tools.cwd}. Outputs must be new paths: existing results are never overwritten.`),
+      t.solver ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: L.confirm ? true : null,
+        onchange: e => { L.confirm = e.target.checked; const b = document.getElementById('labstart'); if (b) b.disabled = !L.confirm || L.busy || !!block; } }),
+        h('span', null, 'Start CalculiX on this computer. ', h('span', { class: 'muted' }, 'Every solver run writes a new run folder inside the work folder; nothing you already have is changed.'))) : null,
+      h('div', { class: 'row' },
+        h('button', { id: 'labstart', class: 'btn primary', type: 'button', onclick: startLab, disabled: L.busy || !!block || (t.solver && !L.confirm) }, L.busy ? spinner() : null, 'Run'),
+        other ? h('span', { class: 'small muted' }, 'A job is running: one job runs at a time.') : null),
+      L.startErr ? errBox(L.startErr) : null);
+  }
+  function vLab() {
+    const L = S.lab;
+    loadLab();
+    if (L.jobs == null) { L.jobs = []; loadLabJobs(); }
+    const tools = L.tools && L.tools.tools;
+    const picker = !tools ? (L.err ? errBox(L.err) : h('p', null, spinner(), ' loading the tools…')) :
+      h('nav', { class: 'toolnav', 'aria-label': 'Tools' }, L.tools.groups.map(g => h('div', { class: 'toolgroup' },
+        h('div', { class: 'toolgroup-t' }, g),
+        tools.filter(t => t.group === g).map(t => h('button', { type: 'button', class: 'toolbtn' + (t.name === L.sel ? ' on' : ''), 'aria-pressed': String(t.name === L.sel),
+          onclick: () => { Object.assign(L, { sel: t.name, startErr: null, confirm: false }); render(); } },
+          t.title, t.unavailable ? h('span', { class: 'small muted' }, ' · unavailable') : null)))));
+    return h('div', { class: 'stack' },
+      header('Lab', 'Every command-line workflow, run from here: make data with the solver, build datasets, train and evaluate your own models, compare recovery policies and write reports. Each tool runs the same convergelab command as a terminal would, and shows it with its output.'),
+      h('div', { class: 'grid g-lab' }, h('div', { class: 'card' }, picker), h('div', { id: 'labform' }, labForm())),
+      h('div', { id: 'labjob' }, labJobContent()),
+      h('div', { class: 'grid g2' }, modelsInUseCard(), h('div', { id: 'labjobs' }, labJobsContent())));
+  }
+
   // ---------------- about
   function vAbout() {
     const li = t => h('li', null, t);
@@ -1203,7 +1410,8 @@
           li('Checks an input deck before running: rules about the numerical settings and a learned failure-risk score.'),
           li('Reads the .sta/.cvg logs of a run, live or after the fact, and scores the risk that it ends without converging.'),
           li('Diagnoses a failed run: failure category, chance of recovery, and a ranking of numerical changes.'),
-          li('Runs a budgeted recovery loop: one numerical change per attempt, each in a fresh run directory, verified before it counts.'))),
+          li('Runs a budgeted recovery loop: one numerical change per attempt, each in a fresh run directory, verified before it counts.'),
+          li('Runs every other workflow from the Lab: benchmarks, training datasets, your own models, held-out evaluation, policy comparison, reports and exports.'))),
         h('div', { class: 'card' }, h('h2', null, 'What it never does'), h('ul', null,
           li('Change the physics: friction, materials, loads, contact definitions, tolerances, stabilization, or static → dynamic.'),
           li('Overwrite your deck or an earlier run directory.'),
@@ -1216,7 +1424,7 @@
         li('If a learned model does not beat its simple baseline on the held-out test, the results page says so.'))));
   }
 
-  const VIEWS = { overview: vOverview, check: vCheck, diagnose: vDiagnose, run: vRun, models: vModels, about: vAbout };
+  const VIEWS = { overview: vOverview, check: vCheck, diagnose: vDiagnose, run: vRun, models: vModels, lab: vLab, about: vAbout };
 
   // ------------------------------------------------------------------ boot
   function route() {
@@ -1225,6 +1433,8 @@
     render();
     if (S.view === 'run' && S.run.jobId) pollJob();
     if (S.view !== 'run') clearTimeout(jobTimer);
+    if (S.view === 'lab' && S.lab.jobId) pollLab();
+    if (S.view !== 'lab') clearTimeout(labTimer);
   }
   function initTheme() {
     const saved = localStorage.getItem('clTheme');
@@ -1265,7 +1475,7 @@
     window.addEventListener('hashchange', route);
     route();
     // the held-out tags on the scores come with the status: redraw views that show them
-    refreshStatus().then(() => { if (S.view === 'overview' || S.view === 'run' || (S.view === 'check' && S.check.res) || (S.view === 'diagnose' && S.diag.res)) render(); });
+    refreshStatus().then(() => { if (S.view === 'overview' || S.view === 'run' || S.view === 'lab' || (S.view === 'check' && S.check.res) || (S.view === 'diagnose' && S.diag.res)) render(); });
   }
   boot();
 })();

@@ -91,6 +91,9 @@ All of it is also in a local app, `convergelab app`. It listens on 127.0.0.1 onl
 per-session token, loads nothing from the internet and starts a solver only after you
 confirm ([docs/app.md](docs/app.md)). Checks and diagnoses can be saved as Markdown or JSON
 reports. A folder of decks or runs gives a table, riskiest or most recoverable first.
+The app's **Lab** runs every other workflow from the same page: benchmarks, datasets,
+training your own models, held-out evaluation, policy comparison, reports, CSV exports and
+solver checks, each with its live output and the exact command it ran.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-check-dark.png">

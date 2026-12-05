@@ -12,8 +12,11 @@ The app can start solver processes, so it is guarded like a local admin tool:
   ``Origin``, it must be this app's own origin; no CORS headers are ever sent;
 * responses carry a strict Content-Security-Policy, ``nosniff``,
   ``no-referrer`` and ``no-store``; static files come from a fixed whitelist;
-* a solver is started only by ``POST /api/run`` with ``"confirm": true``, and
-  never when the app was started with ``--no-execute``.
+* a solver is started only by ``POST /api/run`` or a solver tool of ``POST /api/lab``
+  with ``"confirm": true``, and never when the app was started with ``--no-execute``;
+* lab tools (:mod:`convergelab.app.lab`) are ``convergelab`` commands whose arguments
+  the server builds from checked fields: no command line, no shell, and outputs only
+  to new paths.
 
 Nothing is sent anywhere: the page loads no external resource and the server
 makes no outbound connection.
@@ -30,6 +33,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,6 +42,7 @@ from urllib.parse import urlsplit
 
 from .. import __version__
 from ..predict import service
+from . import lab
 from .jobs import JobManager
 
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
@@ -143,7 +148,8 @@ class App:
         self.token = token or secrets.token_urlsafe(32)
         self.allow_execute = allow_execute
         self.runs_root = os.path.abspath(runs)
-        self.jobs = JobManager(self.runs_root, self.bundle, allow_execute)
+        self.cwd = os.getcwd()
+        self.jobs = JobManager(self.runs_root, self.bundle, allow_execute, cwd=self.cwd)
         self.upload_root = tempfile.mkdtemp(prefix="convergelab-app-")
         self.port = 0
         self._solver: Optional[Dict[str, Any]] = None
@@ -220,7 +226,8 @@ class App:
                 "models": sorted(n for n in b.models if not n.startswith("baseline_")),
                 "policy_d": bool(b.policy_doc), "freeze": self.freeze_state(), "solver": self.solver(),
                 "allow_execute": self.allow_execute, "runs_root": self.runs_root, "busy": self.jobs.busy(),
-                "evidence": self.evidence()["levels"], "python": sys.version.split()[0]}
+                "evidence": self.evidence()["levels"], "python": sys.version.split()[0], "cwd": self.cwd,
+                "shipped_models_dir": os.path.abspath(service.MODELS_DIR)}
 
     def models(self, _body=None) -> Dict[str, Any]:
         b = self.bundle
@@ -249,7 +256,16 @@ class App:
 
     def list_jobs(self, _body=None) -> Dict[str, Any]:
         return {"jobs": [{"id": j.id, "kind": j.kind, "state": j.state, "deck": j.params.get("deck"),
-                          "created": j.created} for j in sorted(self.jobs.jobs.values(), key=lambda j: -j.created)]}
+                          "tool": j.params.get("tool"), "argv": j.params.get("argv"), "created": j.created,
+                          "elapsed_s": round((j.finished or time.time()) - j.created, 1)}
+                         for j in sorted(self.jobs.jobs.values(), key=lambda j: -j.created)]}
+
+    def lab_tools(self, _body=None) -> Dict[str, Any]:
+        return {**lab.describe(self.allow_execute, self.solver()["available"], self._lab_defaults()),
+                "cwd": self.cwd}
+
+    def _lab_defaults(self) -> Dict[str, str]:
+        return {"models_dir": self.bundle.directory}
 
     def job(self, job_id: str) -> Dict[str, Any]:
         j = self.jobs.get(job_id)
@@ -373,9 +389,49 @@ class App:
         j = self.jobs.get(job_id)
         if j is None:
             raise ApiError(404, "no such job")
-        j.stop_requested = True
-        j.say("stop requested")
+        self.jobs.stop(j)
         return {"ok": True}
+
+    def lab_run(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """Start one lab tool: the server checks every field and builds the command itself."""
+        name = body.get("tool")
+        if name not in lab.TOOLS:
+            raise ApiError(400, "unknown tool")
+        why = lab.availability(name, self.allow_execute, self.solver()["available"])
+        if why:
+            raise ApiError(403 if "--no-execute" in why else 400, why)
+        try:
+            spec = lab.build(name, body.get("values") or {}, self._lab_defaults())
+        except lab.LabError as exc:
+            raise ApiError(400, str(exc))
+        if spec["solver"] and body.get("confirm") is not True:
+            raise ApiError(400, "starting the solver needs explicit confirmation")
+        kinds = {f["name"]: f["kind"] for f in lab.TOOLS[name]["fields"]}
+        spec["make_parents"] = sorted({os.path.dirname(v) for k, v in spec["values"].items()
+                                       if kinds[k] in ("out_file", "out_dir", "work_dir", "db_new_or_existing")
+                                       and isinstance(v, str)})
+        try:
+            j = self.jobs.start_command(spec)
+        except (PermissionError, RuntimeError) as exc:
+            raise ApiError(409 if isinstance(exc, RuntimeError) else 403, str(exc))
+        return {"job": j.id}
+
+    def use_models(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """Score with another model folder from now on (``dir`` null: back to the shipped models)."""
+        if self.jobs.busy():
+            raise ApiError(409, "a job is running; switch models when it has finished")
+        d = body.get("dir")
+        d = os.path.abspath(service.MODELS_DIR) if d in (None, "") else _path(d, "model folder", "dir")
+        if not lab._is_models(d):
+            raise ApiError(400, f"{d} is not a model folder (no policy_d.json and action_success.json)")
+        b = service.Bundle(d)
+        missing = [n for n in ("preflight_risk", "early_warning", "action_success", "recoverability")
+                   if b.get(n) is None]
+        if missing:
+            raise ApiError(400, f"{d}: model file(s) missing: {', '.join(missing)}")
+        self.bundle = b
+        self.jobs.bundle = b
+        return self.status()
 
     def check_folder(self, body: Dict[str, Any]) -> Dict[str, Any]:
         """Every deck below a folder, riskiest first (files included by another deck are skipped)."""
@@ -404,10 +460,11 @@ class App:
     # ------------------------------------------------------------------ routing
     def route(self, method: str, path: str) -> Tuple[Callable[..., Dict[str, Any]], Tuple[Any, ...]]:
         get = {"/api/status": self.status, "/api/models": self.models, "/api/jobs": self.list_jobs,
-               "/api/runs": self.recent_runs, "/api/examples": self.examples}
+               "/api/runs": self.recent_runs, "/api/examples": self.examples, "/api/lab": self.lab_tools}
         post = {"/api/check": self.check, "/api/diagnose": self.diagnose, "/api/timeline": self.timeline,
                 "/api/preview": self.preview, "/api/run": self.run, "/api/examples": self.make_example,
-                "/api/check_folder": self.check_folder, "/api/diagnose_folder": self.diagnose_folder}
+                "/api/check_folder": self.check_folder, "/api/diagnose_folder": self.diagnose_folder,
+                "/api/lab": self.lab_run, "/api/models/use": self.use_models}
         m = re.fullmatch(r"/api/jobs/([0-9a-f]{12})(/stop)?", path)
         if method == "GET":
             if path in get:
@@ -571,7 +628,11 @@ def serve(port: int = 8765, open_browser: bool = True, models: Optional[str] = N
     except KeyboardInterrupt:
         print("\nstopping")
         for j in app.jobs.jobs.values():
-            j.stop_requested = True
+            if j.state in ("queued", "running"):
+                app.jobs.stop(j)  # a lab command runs in its own session: it would outlive the app otherwise
+                print(f"  stopped job {j.id} ({j.params.get('tool') or j.kind})"
+                      + ("; start the benchmark again with the same work folder to resume it"
+                         if j.params.get("tool") == "benchmark" else ""))
     finally:
         httpd.server_close()
         shutil.rmtree(app.upload_root, ignore_errors=True)

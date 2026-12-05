@@ -1,24 +1,38 @@
 """Background solver jobs started from the local web app.
 
-Two kinds of job, both only after the user confirmed in the browser:
+Three kinds of job, the solver ones only after the user confirmed in the browser:
 
 ``run``      run an input deck as written, in a fresh immutable run directory,
              with the early-warning score computed live from its logs;
 ``recover``  the 1.0 recovery loop (policy A, B or D) for a deck, every attempt
-             in its own fresh run directory, physics frozen, budget enforced.
+             in its own fresh run directory, physics frozen, budget enforced;
+``lab``      one ``convergelab`` command (see :mod:`convergelab.app.lab`), run as
+             ``python -m convergelab`` without a shell, its output shown live.
 
-A job can be stopped by the user; the solver process group is then killed by
-the adapter's monitor hook.  Original inputs and earlier run directories are
-never modified.
+One job runs at a time: a tool running next to a benchmark would slow its solver
+runs and could change which of them reach their time limit.
+
+A job can be stopped by the user.  For ``run`` and ``recover`` the solver process
+group is killed by the adapter's monitor hook.  For ``lab`` the command and its
+worker processes are frozen and killed first, then the solver processes they
+started, so a stopped solver run is never recorded as a result (a benchmark
+started again with the same work folder re-runs what is missing).  Original
+inputs and earlier run directories are never modified.
 """
 from __future__ import annotations
 
 import os
+import signal
+import subprocess
+import sys
 import threading
 import time
 import traceback
 import uuid
+from collections import deque
 from typing import Any, Dict, List, Optional
+
+LOG_LINES = 4000  # lines of command output kept per job (the oldest are dropped)
 
 
 class Job:
@@ -36,17 +50,93 @@ class Job:
         self.error: Optional[str] = None
         self.stop_requested = False
         self.lock = threading.Lock()
+        self.uses_solver = kind in ("run", "recover") or bool(params.get("solver"))
+        self.output: "deque[str]" = deque(maxlen=LOG_LINES)
+        self.output_dropped = 0
+        self.proc: Optional[subprocess.Popen] = None
+        self.returncode: Optional[int] = None
 
     def say(self, msg: str) -> None:
         with self.lock:
             self.log.append(time.strftime("%H:%M:%S ") + msg)
+
+    def out(self, line: str) -> None:
+        with self.lock:
+            if len(self.output) == self.output.maxlen:
+                self.output_dropped += 1
+            self.output.append(line)
 
     def snapshot(self) -> Dict[str, Any]:
         with self.lock:
             return {"id": self.id, "kind": self.kind, "state": self.state, "params": self.params,
                     "elapsed_s": round((self.finished or time.time()) - self.created, 1), "log": list(self.log),
                     "attempts": list(self.attempts), "current_run_dir": self.current_run_dir,
-                    "result": self.result, "error": self.error, "stop_requested": self.stop_requested}
+                    "result": self.result, "error": self.error, "stop_requested": self.stop_requested,
+                    "output": list(self.output), "output_dropped": self.output_dropped, "returncode": self.returncode}
+
+
+def _children_map() -> Dict[int, List[int]]:
+    """Parent pid -> child pids of every process visible to this user (Linux /proc, else ``ps``)."""
+    kids: Dict[int, List[int]] = {}
+    if os.path.isdir("/proc/self"):
+        for d in os.listdir("/proc"):
+            if not d.isdigit():
+                continue
+            try:
+                with open(f"/proc/{d}/stat", "rb") as fh:
+                    stat = fh.read().decode("latin-1")
+                ppid = int(stat[stat.rindex(")") + 2:].split()[1])
+            except (OSError, ValueError, IndexError):
+                continue
+            kids.setdefault(ppid, []).append(int(d))
+        return kids
+    try:
+        out = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return kids
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+            kids.setdefault(int(parts[1]), []).append(int(parts[0]))
+    return kids
+
+
+def descendants(pid: int) -> List[int]:
+    kids, out, stack = _children_map(), [], [pid]
+    while stack:
+        for c in kids.get(stack.pop(), []):
+            out.append(c)
+            stack.append(c)
+    return out
+
+
+def kill_tree(proc: subprocess.Popen) -> None:
+    """Stop a command started in its own session, and every process it started.
+
+    The command's process group (the command and its worker processes) is frozen first, so it cannot start
+    new solver runs; the solver processes, which run in their own sessions, are listed; the command's group is
+    killed before them, so no stopped solver run is recorded as a result; then the solver processes are killed.
+    """
+    if not hasattr(os, "killpg"):  # not POSIX
+        proc.kill()
+        return
+    try:
+        os.killpg(proc.pid, signal.SIGSTOP)
+    except (ProcessLookupError, PermissionError):
+        pass
+    procs = descendants(proc.pid)
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+    for p in procs:
+        try:
+            if os.getpgid(p) == p:
+                os.killpg(p, signal.SIGKILL)
+            else:
+                os.kill(p, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
 
 
 class MonitoredExecutor:
@@ -87,32 +177,117 @@ def run_attempt(job: Job, ad, source: str, runs_root: str, case_id: str, action_
 
 
 class JobManager:
-    def __init__(self, runs_root: str, bundle, allow_execute: bool = True):
+    def __init__(self, runs_root: str, bundle, allow_execute: bool = True, cwd: Optional[str] = None):
         self.runs_root = os.path.abspath(runs_root)
         self.bundle = bundle
         self.allow_execute = allow_execute
+        self.cwd = os.path.abspath(cwd or os.getcwd())
         self.jobs: Dict[str, Job] = {}
         self.lock = threading.Lock()
 
     def busy(self) -> bool:
         return any(j.state in ("queued", "running") for j in self.jobs.values())
 
+    def _admit(self, job: Job) -> None:
+        """Register a job, or refuse it while another one runs (checked and registered under one lock)."""
+        with self.lock:
+            if self.busy():
+                raise RuntimeError("another job is still running; stop it or wait for it to finish")
+            self.jobs[job.id] = job
+
     def start(self, kind: str, params: Dict[str, Any]) -> Job:
         if not self.allow_execute:
             raise PermissionError("solver execution is disabled in this app session (--no-execute)")
-        if self.busy():
-            raise RuntimeError("another job is still running; stop it or wait for it to finish")
         deck = params.get("deck")
         if not deck or not os.path.isfile(deck):
             raise FileNotFoundError(f"input deck not found: {deck!r}")
         job = Job(kind, params)
-        with self.lock:
-            self.jobs[job.id] = job
+        self._admit(job)
         threading.Thread(target=self._run, args=(job,), daemon=True).start()
         return job
 
+    def start_command(self, spec: Dict[str, Any]) -> Job:
+        """Start one checked lab command (``spec`` from :func:`convergelab.app.lab.build`)."""
+        if spec.get("solver") and not self.allow_execute:
+            raise PermissionError("solver execution is disabled in this app session (--no-execute)")
+        job = Job("lab", spec)
+        self._admit(job)
+        threading.Thread(target=self._run_command, args=(job,), daemon=True).start()
+        return job
+
+    def stop(self, job: Job) -> None:
+        job.stop_requested = True
+        job.say("stop requested")
+        proc = job.proc
+        if proc is not None and proc.poll() is None:
+            kill_tree(proc)
+
     def get(self, job_id: str) -> Optional[Job]:
         return self.jobs.get(job_id)
+
+    def _run_command(self, job: Job) -> None:
+        import convergelab
+        spec = job.params
+        job.state = "running"
+        try:
+            for p in spec.get("make_parents") or []:
+                os.makedirs(p, exist_ok=True)
+            pkg_parent = os.path.dirname(os.path.dirname(os.path.abspath(convergelab.__file__)))
+            env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8",
+                   "PYTHONPATH": os.pathsep.join([pkg_parent] + [x for x in os.environ.get("PYTHONPATH", "")
+                                                                 .split(os.pathsep) if x])}
+            cmd = [sys.executable, "-m", "convergelab", *spec["argv"]]
+            job.say("convergelab " + " ".join(spec["argv"]))
+            with job.lock:
+                if job.stop_requested:
+                    raise RuntimeError("stopped before it started")
+                job.proc = subprocess.Popen(cmd, cwd=self.cwd, env=env, stdin=subprocess.DEVNULL,
+                                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                            start_new_session=True)
+            self._pump(job, job.proc)
+            rc = job.proc.wait()
+            job.returncode = rc
+            job.result = {"returncode": rc, "outputs": [{"path": p, "exists": os.path.exists(p)}
+                                                        for p in spec.get("outputs") or []]}
+            if job.stop_requested:
+                job.state = "stopped"
+                job.say("stopped by you")
+            elif rc == 0:
+                job.state = "done"
+                job.say("finished")
+            else:
+                last = next((x for x in reversed(job.output) if x.strip()), "")
+                job.error = f"the command ended with exit code {rc}" + (f": {last.strip()}" if last else "")
+                job.say("ERROR " + job.error)
+                job.state = "error"
+        except Exception as exc:  # reported to the browser, never swallowed
+            job.error = f"{type(exc).__name__}: {exc}"
+            job.say("ERROR " + job.error)
+            job.state = "stopped" if job.stop_requested else "error"
+        finally:
+            job.finished = time.time()
+
+    @staticmethod
+    def _pump(job: Job, proc: subprocess.Popen) -> None:
+        """Copy the command's output into the job, line by line (a carriage return also ends a line)."""
+        fd = proc.stdout.fileno()
+        buf = b""
+        while True:
+            chunk = os.read(fd, 65536)
+            if not chunk:
+                break
+            buf += chunk
+            hold = b"\r" if buf.endswith(b"\r") else b""  # may be the first half of a \r\n split across reads
+            if hold:
+                buf = buf[:-1]
+            parts = buf.replace(b"\r\n", b"\n").replace(b"\r", b"\n").split(b"\n")
+            buf = parts.pop() + hold
+            for line in parts:
+                job.out(line.decode("utf-8", "replace"))
+        buf = buf.rstrip(b"\r")
+        if buf:
+            job.out(buf.decode("utf-8", "replace"))
+        proc.stdout.close()
 
     def _run(self, job: Job) -> None:
         from ..adapters.calculix import CalculiXAdapter

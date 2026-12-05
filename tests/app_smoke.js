@@ -60,6 +60,18 @@ const fs = require('fs');
     await page.goto(url.split('#')[0] + '#/models');
     await page.waitForSelector('text=AUC against baselines (cross-validation)', { timeout: 60000 });
     await overflow('models');
+    // lab: run a command-line tool from the page and save its log
+    await page.goto(url.split('#')[0] + '#/lab');
+    await page.waitForSelector('.toolbtn:has-text("Run a benchmark")');
+    await overflow('lab');
+    await page.click('.toolbtn:has-text("Export a table to CSV")');
+    await page.waitForSelector('#lab-export-table');
+    await page.click('.toolbtn:has-text("Adapter capabilities")');
+    await page.click('#labstart');
+    await page.waitForSelector('text=Adapter capabilities: finished', { timeout: 60000 });
+    await saved('#labjob button:has-text("Save log (.txt)")', ['convergelab info', '[calculix]']);
+    await page.waitForSelector('#labjobs table.t tbody tr');
+    await overflow('lab job');
     await page.goto(url.split('#')[0] + '#/about');
     await page.waitForSelector('text=What it never does');
     await page.click('#theme');
