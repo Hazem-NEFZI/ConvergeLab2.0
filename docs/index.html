@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ConvergeLab: recover failed nonlinear FE runs, physics frozen</title>
+<title>ConvergeLab: predict, diagnose and recover failed nonlinear FE runs, physics frozen</title>
 <meta name="description" content="Open-source, local Python toolkit that reads why a nonlinear finite-element run failed, proposes a purely numerical fix with the physics frozen, and accepts the result only if it passes verification. CalculiX adapter.">
 <style>
 :root{color-scheme:light;--bg:#ffffff;--bg2:#f6f7f9;--card:#ffffff;--text:#16181d;--muted:#5b6270;--line:#e3e6ea;
@@ -55,6 +55,10 @@ h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.01em;margin:0 0 10px}
 .shot:hover{transform:translateY(-2px)}
 .shot img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
 .shot div{padding:14px 16px} .shot b{display:block} .shot span{color:var(--muted);font-size:14px}
+figure.shot{margin:0} figure.shot:hover{transform:none}
+.ho td{vertical-align:top} .ho .lv{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.lv.better{background:var(--ok-bg);color:var(--ok)} .lv.not_shown{background:#fff4d6;color:#7a5200} .lv.worse{background:var(--bad-bg);color:var(--bad)}
+@media (prefers-color-scheme:dark){.lv.not_shown{background:#3a2e10;color:#f3c969}}
 .steps{counter-reset:s;display:grid;gap:18px}
 .step{display:grid;grid-template-columns:36px 1fr;gap:14px}
 .step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
@@ -78,27 +82,29 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <a class="brand" href="#top"><i></i>ConvergeLab</a>
   <a class="l" href="#demo">Demo</a>
   <a class="l" href="#how">How it works</a>
+  <a class="l" href="#predict">Predictions</a>
   <a class="l" href="#dashboard">Dashboard</a>
   <a class="l" href="#install">Use it</a>
   <a class="l" href="#results">Results</a>
-  <a class="btn" href="https://github.com/Hazem-NEFZI/convergelab">GitHub</a>
+  <a class="btn" href="https://github.com/Hazem-NEFZI/ConvergeLab2.0">GitHub</a>
 </div></nav>
 
 <header class="hero" id="top"><div class="wrap">
-  <span class="eyebrow">Open source &middot; BSD-3-Clause &middot; runs locally &middot; experimental</span>
+  <span class="eyebrow">Open source &middot; BSD-3-Clause &middot; runs locally &middot; experimental &middot; version 2.1</span>
   <h1>Your nonlinear FE run failed. Try to recover it without changing the physics.</h1>
   <p class="lead">ConvergeLab reads why a run failed from its own logs, proposes a purely numerical fix,
-  runs it in a fresh directory, and accepts the result only if it passes verification.
+  runs it in a fresh directory, and accepts the result only if it passes verification. Since version 2, it also
+  scores the risk before, during and after a run, and publishes how each score did on runs it had never seen.
   One real solver adapter today: CalculiX ccx 2.21.</p>
   <div class="cta">
     <a class="btn p" href="app/experiment-2.html">Open the live dashboard</a>
     <a class="btn" href="#install">Use it on your runs</a>
-    <a class="btn" href="https://github.com/Hazem-NEFZI/convergelab">View the code</a>
+    <a class="btn" href="https://github.com/Hazem-NEFZI/ConvergeLab2.0">View the code</a>
   </div>
   <div class="demo" id="demo"><img src="images/demo.gif" width="1924" height="1074"
     alt="Terminal session: ConvergeLab analyzes a CalculiX run that stopped at 78 % of its load, recommends conservative incrementation, previews the two-line input change with the physics fingerprint unchanged, then runs it and reports a verified recovery in a new run directory."></div>
   <p class="cap">Recorded session. Every line of output is real output of ConvergeLab and CalculiX 2.21 on a failed
-  benchmark run (<a href="https://github.com/Hazem-NEFZI/convergelab/blob/main/docs/demo/README.md">how it was recorded</a>).</p>
+  benchmark run (<a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0/blob/main/docs/demo/README.md">how it was recorded</a>).</p>
 </div></header>
 
 <section id="how" class="alt"><div class="wrap">
@@ -124,6 +130,51 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   </ul>
 </div></section>
 
+<section id="predict"><div class="wrap">
+  <h2>Predictions before, during and after a run</h2>
+  <p class="sub">Four models trained on the benchmark runs, each with its evidence. They run on your computer from plain
+  JSON files; scikit-learn is needed only to retrain them. Every score lists the inputs that drove it and every input
+  outside the training range.</p>
+  <div class="grid g3">
+    <div class="card"><span class="num">1</span><h3>Before: check a deck</h3><p>Rule checks of the numerical settings and a
+      failure-risk score from the input deck alone. One deck or a whole folder, riskiest first.
+      <code>convergelab check model.inp</code></p></div>
+    <div class="card"><span class="num">2</span><h3>During: early warning</h3><p>Reads the <code>.sta</code>/<code>.cvg</code>
+      logs as the solver iterates and scores whether the run is heading for failure. Advisory: it stops a solver only if you
+      ask. <code>convergelab watch run_dir</code></p></div>
+    <div class="card"><span class="num">3</span><h3>After: diagnose and rank</h3><p>Failure category, chance of recovery and a
+      ranking of the numerical changes (policy D). One run or a folder of failed runs.
+      <code>convergelab diagnose run_dir</code></p></div>
+  </div>
+  <div class="grid g2" style="margin-top:24px">
+    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="images/app-check-dark.png">
+      <img src="images/app-check-light.png" width="2560" height="1720" loading="lazy" alt="Local app, Check deck: a deck with fixed increments gets a high failure-risk score, the rule that fired, and the inputs that drove the score."></picture>
+      <div><b>Check deck</b><span>Verdict, failure-risk score with its held-out status, and what drives it.</span></div></figure>
+    <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="images/app-diagnose-dark.png">
+      <img src="images/app-diagnose-light.png" width="2560" height="1720" loading="lazy" alt="Local app, Diagnose run: a failed run classified as physical instability suspected, its chance of recovery, and the next step of each policy."></picture>
+      <div><b>Diagnose run</b><span>Category with its evidence, chance of recovery, next step of each policy.</span></div></figure>
+  </div>
+  <p class="note">All of it in one local app: <code>convergelab app</code>. It listens on 127.0.0.1 only, needs a per-session
+  token, loads nothing from the internet, and starts a solver only after you confirm.</p>
+
+  <h2 style="margin-top:48px">How far the predictions can be trusted</h2>
+  <p class="sub">Each version of the models was frozen (SHA-256 of the model files and the scoring code, committed and pushed)
+  before its held-out test was run. The held-out base models share no geometry, mesh or physics with the training data. A model
+  is called better only when the 95 % interval of the paired Brier-score difference excludes zero against every baseline.</p>
+  <!-- heldout:start -->
+  <table class="ho">
+    <thead><tr><th>model</th><th>2.0 models on experiment 3 (120 cases)</th></tr></thead>
+    <tbody>
+      <tr><td>Pre-flight risk</td><td><span class="lv better">better than every baseline</span><br><small>AUC 0.835 &middot; Brier 0.176 vs 0.335</small></td></tr>
+      <tr><td>Early warning</td><td><span class="lv better">better than every baseline</span><br><small>AUC 0.892 &middot; Brier 0.158 vs 0.242</small></td></tr>
+      <tr><td>Action success</td><td><span class="lv not_shown">not shown better</span> (point estimate worse)<br><small>AUC 0.419 &middot; Brier 0.384 vs 0.103</small></td></tr>
+      <tr><td>Recoverability</td><td><span class="lv not_shown">not shown better</span> (point estimate worse)<br><small>AUC 0.675 &middot; Brier 0.382 vs 0.164</small></td></tr>
+      <tr><td>Policy D (learned ranking) vs policy B (rules)</td><td>same verified recoveries; B cheaper<br><small>verified D 5, B 5, oracle 5 of 64 &middot; CPU-s D 1657, B 972</small></td></tr>
+    </tbody>
+  </table>
+  <!-- heldout:end -->
+</div></section>
+
 <section id="dashboard"><div class="wrap">
   <h2>Explore the live dashboards</h2>
   <p class="sub">The results of both benchmark experiments, in the same interactive dashboard the tool generates.
@@ -147,11 +198,15 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   (tested with 2.21 on Linux).</p>
   <div class="steps">
     <div class="step"><div><h3>Install</h3><p>From GitHub, with pip:</p>
-      <pre class="code">pip install git+https://github.com/Hazem-NEFZI/convergelab.git</pre>
+      <pre class="code">pip install git+https://github.com/Hazem-NEFZI/ConvergeLab2.0.git</pre>
       <p>CalculiX, to run recoveries (Debian/Ubuntu):</p>
       <pre class="code">sudo apt-get install -y calculix-ccx</pre></div></div>
-    <div class="step"><div><h3>Diagnose a failed run</h3><p>Point it at the CalculiX run directory (with the <code>.sta</code>, <code>.cvg</code>, <code>.dat</code> and stdout files):</p>
-      <pre class="code">convergelab analyze path/to/failed_run</pre></div></div>
+    <div class="step"><div><h3>Open the local app</h3><p>Checks, live early warning, diagnosis and recovery in your browser, all on your computer:</p>
+      <pre class="code">convergelab app</pre></div></div>
+    <div class="step"><div><h3>Check decks before running</h3><p>One deck, or every deck below a folder with a CSV summary:</p>
+      <pre class="code">convergelab check path/to/decks --csv check.csv</pre></div></div>
+    <div class="step"><div><h3>Diagnose failed runs</h3><p>Point it at a CalculiX run directory (with the <code>.sta</code>, <code>.cvg</code>, <code>.dat</code> and stdout files), or at a folder of runs:</p>
+      <pre class="code">convergelab diagnose path/to/failed_run</pre></div></div>
     <div class="step"><div><h3>Get a recommendation and see the exact change</h3><p>Nothing is executed:</p>
       <pre class="code">convergelab recommend path/to/failed_run --deck model.inp</pre>
       <pre class="code">convergelab preview model.inp --action inc_conservative</pre></div></div>
@@ -161,7 +216,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <p class="note">Another solver? Export its logs to the documented <code>convergelab-log-v1</code> format to use <code>analyze</code>
   and <code>recommend</code> (advice only), or write an adapter from the template. Without benchmark reference checks, a converged
   result of your own model is reported as <em>converged, verification incomplete</em> and handed back to you to judge.
-  See the <a href="https://github.com/Hazem-NEFZI/convergelab#use">full usage guide</a>.</p>
+  See the <a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0#use">full usage guide</a>.</p>
 </div></section>
 
 <section id="results"><div class="wrap">
@@ -190,9 +245,9 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 
 <footer><div class="wrap">
   <span>ConvergeLab &middot; BSD-3-Clause &middot; &copy; 2026 the ConvergeLab authors</span>
-  <span><a href="https://github.com/Hazem-NEFZI/convergelab">Source code</a> &middot;
-  <a href="https://github.com/Hazem-NEFZI/convergelab/tree/main/docs">Documentation</a> &middot;
-  <a href="https://github.com/Hazem-NEFZI/convergelab/issues">Issues</a></span>
+  <span><a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0">Source code</a> &middot;
+  <a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0/tree/main/docs">Documentation</a> &middot;
+  <a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0/issues">Issues</a></span>
 </div></footer>
 
 <script>

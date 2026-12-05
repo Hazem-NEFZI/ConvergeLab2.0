@@ -2,18 +2,21 @@
 
 # ConvergeLab
 
-**An experimental, failure-signature-guided recovery workflow for failed nonlinear finite-element runs.**
+**An experimental toolkit to predict, diagnose and recover failed nonlinear finite-element runs.**
 
-Read why a run failed from its own logs, try a purely numerical fix with the physics frozen
-and accept the result only if it passes verification.
+Score the risk of a deck before running it and of a run while it iterates; read why a run
+failed from its own logs; try a purely numerical fix with the physics frozen; accept the
+result only if it passes verification. Every prediction comes with its held-out evidence.
 
 [![Licence: BSD-3-Clause](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![Solver: CalculiX 2.21](https://img.shields.io/badge/solver-CalculiX%202.21-2e7d32)
 ![Data stays local](https://img.shields.io/badge/data-stays%20local-555555)
 ![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
+![Version 2.1](https://img.shields.io/badge/version-2.1-1f6feb)
 
-**[Website and live dashboard](https://hazem-nefzi.github.io/convergelab/)**
+**[Website and live dashboards of experiments 1-2](https://hazem-nefzi.github.io/convergelab/)** ·
+**[Local app](docs/app.md)** · **[Model cards](docs/model_cards.md)**
 
 <img src="docs/images/demo.gif" width="900" alt="Terminal session: convergelab analyzes a CalculiX run that stopped at 78 % of its load, recommends conservative incrementation, previews the two-line input change with the physics fingerprint unchanged, then runs it and reports a verified recovery in a new run directory.">
 
@@ -72,7 +75,62 @@ nearest-neighbour ranking with abstention.
 
 Execution is a **dry run by default**: nothing is executed without `--execute`.
 
-## The dashboard
+## Predictions before, during and after a run (2.x)
+
+Four models trained on the benchmark runs. They are plain JSON files scored in pure
+Python (scikit-learn is needed only to retrain), and every score lists the inputs that
+drove it and every input outside the training range.
+
+| when | question | model | command |
+|---|---|---|---|
+| before a run | Will this deck fail as written? Which settings are risky? | `preflight_risk` + rule checks | `convergelab check model.inp` (or a folder of decks) |
+| during a run | Is this run heading for failure? | `early_warning`, from the `.sta`/`.cvg` logs so far | `convergelab watch run_dir` |
+| after a failure | Can a numerical change recover it, and which one first? | `recoverability`, `action_success` (ranking of policy D) | `convergelab diagnose run_dir` (or a folder of runs) |
+
+All of it is also in a local app, `convergelab app`. It listens on 127.0.0.1 only, needs a
+per-session token, loads nothing from the internet and starts a solver only after you
+confirm ([docs/app.md](docs/app.md)). Checks and diagnoses can be saved as Markdown or JSON
+reports. A folder of decks or runs gives a table, riskiest or most recoverable first.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-check-dark.png">
+  <img src="docs/images/app-check-light.png" width="900" alt="Local app, Check deck: a deck written with fixed increments gets a high failure-risk score, the rule that fired, the held-out status of the model, and the inputs that drove the score.">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-diagnose-dark.png">
+  <img src="docs/images/app-diagnose-light.png" width="900" alt="Local app, Diagnose run: a failed run classified as physical instability suspected, with its evidence, the chance of recovery and the next step of each policy.">
+</picture>
+
+### How far the predictions can be trusted
+
+Each version of the models was frozen before its held-out test was run: the SHA-256 of
+the model files and of the scoring code were committed and pushed first. The held-out base
+models share no geometry, mesh or physics with the training data. A model is called better
+only when the 95 % interval of the paired Brier-score difference (cluster bootstrap over
+the 10 held-out base models) excludes zero against every baseline. The app and
+`convergelab models` show this verdict next to every score, for the exact model files that
+were tested.
+
+<!-- heldout:start -->
+| model | 2.0 models on experiment 3 (120 cases) |
+|---|---|
+| Pre-flight risk | AUC 0.835, Brier 0.176 vs 0.335: **better than every baseline** |
+| Early warning | AUC 0.892, Brier 0.158 vs 0.242: **better than every baseline** |
+| Action success | AUC 0.419, Brier 0.384 vs 0.103: **not shown better** (point estimate worse) |
+| Recoverability | AUC 0.675, Brier 0.382 vs 0.164: **not shown better** (point estimate worse) |
+| Policy D vs policy B | verified A/B/C/D/oracle 5/5/5/5/5 of 64; CPU-s B 972, D 1657: same verified recoveries, B cheaper |
+
+The 2.1 models (trained on experiments 1-3, with the fix described in the
+[model cards](docs/model_cards.md)) are being tested on experiment 4.
+<!-- heldout:end -->
+
+Details: [model cards](docs/model_cards.md), [experiment 3](results/exp3/holdout_report.md)
+([protocol](docs/experiment3_protocol.md), [notes](results/exp3/NOTES.md)),
+experiment 4 ([protocol](docs/experiment4_protocol.md); the held-out test of the 2.1 models is
+being run, and its results will be added here).
+
+## The dashboard of experiments 1-2
 
 One static HTML file with its data embedded (no server, no network requests).
 Try it live: [experiment 1](https://hazem-nefzi.github.io/convergelab/app/experiment-1.html) ·
@@ -100,17 +158,17 @@ Anyone can use it on their own runs (BSD-3-Clause licence; it runs locally,
 nothing is uploaded). To use the command-line tool only:
 
 ```bash
-pip install git+https://github.com/Hazem-NEFZI/convergelab.git
+pip install git+https://github.com/Hazem-NEFZI/ConvergeLab2.0.git
 ```
 
 To also get the tests, fixtures and benchmark results, clone the repository:
 
 ```bash
-git clone https://github.com/Hazem-NEFZI/convergelab.git
+git clone https://github.com/Hazem-NEFZI/ConvergeLab2.0.git
 ```
 
 ```bash
-cd convergelab
+cd ConvergeLab2.0
 ```
 
 ```bash
@@ -189,6 +247,71 @@ Optional, for the stage-1 check against the official CalculiX example:
 
 ## Use
 
+### Predictions and the local app (2.x)
+
+The local app (127.0.0.1 only, per-session token, no external resources; see
+[docs/app.md](docs/app.md)):
+
+```bash
+convergelab app
+```
+
+```bash
+convergelab app --no-execute --models my_models
+```
+
+Check a deck before running it, or every deck below a folder (riskiest first; files
+pulled in by `*INCLUDE` are skipped; `--strict` exits with 1 when a deck has an error,
+for CI scripts):
+
+```bash
+convergelab check model.inp
+```
+
+```bash
+convergelab check path/to/decks --csv deck_check.csv
+```
+
+Follow a running job's early-warning score (advisory; it sends SIGTERM to the solver
+only if you give `--stop-above` and `--pid`):
+
+```bash
+convergelab watch path/to/running_job
+```
+
+Diagnose a failed run (category, chance of recovery, ranked numerical changes, next step
+of each policy, early-warning replay), or triage every run below a folder:
+
+```bash
+convergelab diagnose path/to/failed_run
+```
+
+```bash
+convergelab diagnose path/to/runs --csv run_triage.csv
+```
+
+List the models with their cross-validation and held-out results:
+
+```bash
+convergelab models
+```
+
+Retrain the models (needs `pip install -e ".[train]"`; the shipped models are never
+overwritten), then use them with `--models my_models`:
+
+```bash
+convergelab train --datasets datasets/exp1 datasets/exp2 datasets/exp3 --out my_models
+```
+
+Training rows come from experiment databases written by `convergelab benchmark`
+(`convergelab dataset --db <db> --out <dir> --name <label>`): each case run as submitted,
+then every applicable numerical action on each failed case, with verification. Runs added
+with `convergelab import` have neither, so they give no training rows. Training on your
+own model family needs that matrix for your own decks and your own acceptance checks;
+ConvergeLab has no command for it yet.
+
+### Recovery workflow
+
 Analyse a failed CalculiX run directory (or a log in the neutral JSON format):
 
 ```bash
@@ -221,6 +344,9 @@ convergelab recover model.inp --baseline-run path/to/failed_run --policy B
 ```bash
 convergelab recover model.inp --baseline-run path/to/failed_run --policy B --execute --runs my_runs
 ```
+
+Policy D (`--policy D`) ranks the changes with the learned action-success model. Check
+its held-out results first (`convergelab models`): policy B is the reference.
 
 For an external model no physical checks are configured, so a converged result
 is reported as *converged, verification incomplete* and handed to the engineer.
@@ -474,19 +600,24 @@ src/convergelab/
   adapters/           contract (base.py), calculix/, log_import.py, template.py
   diagnostics/        features (registry + computation), classification
   verification/       verification states and benchmark checks
-  policies/           A fixed, B rules, C history kNN
+  policies/           A fixed, B rules, C history kNN, D learned ranking
+  predict/            deck and log features, datasets, training, JSON scorer, pre-flight
+                      rules, freeze manifest, held-out evidence, service layer
+  models/             the shipped 2.1 models (JSON) and FROZEN.json
+  app/                local web app (server.py, jobs.py, static/)
   benchmarks/         deck generator, analytic references, stage-1 checks
-  experiments/        case set, runner, references, evaluation, report, live check
+  experiments/        case sets (experiments 1-4), runner, references, evaluation, report, live check
   database/           SQLite schema and store
   cli/, dashboard/    command line, static HTML dashboard
-  data/               frozen tolerances and default budget
+  data/               frozen tolerances, default budget, held-out summary
 tests/                unit + integration tests, real CalculiX fixtures (PROVENANCE.md)
 docs/                 adapter guide, configuration, schema, features, verification,
                       policies, protocol, provenance, research note, French report;
                       images/ (README screenshots), demo/ (recorded demo session);
                       index.html + app/ (the project website, served by GitHub Pages)
 examples/             import-format example, budget, verification context
-results/              generated results (JSON, CSV, Markdown, dashboard); results/exp2/ for experiment 2
+datasets/             feature tables built from experiments 1-4 (CSV + manifest)
+results/              generated results (JSON, CSV, Markdown, dashboard); results/exp2/, exp3/, exp4/
 ```
 
 ## Documentation
@@ -502,6 +633,10 @@ results/              generated results (JSON, CSV, Markdown, dashboard); result
 * [Data provenance](docs/data_provenance.md)
 * [Research note: prior art and positioning](docs/research_note.md)
 * [Dashboard](docs/dashboard.md)
+* [Local app](docs/app.md)
+* [Model cards](docs/model_cards.md): what each model predicts, its training data, development and held-out results
+* [Experiment 3 protocol](docs/experiment3_protocol.md) and [results](results/exp3/holdout_report.md) (held-out test of the 2.0 models; [notes](results/exp3/NOTES.md))
+* [Experiment 4 protocol](docs/experiment4_protocol.md) (held-out test of the 2.1 models; results pending)
 * [Rapport court (français)](docs/fr/rapport_court.md) and [explication de 90 secondes](docs/fr/explication_90s.md)
 
 ## What would be needed to test it on real industrial runs
