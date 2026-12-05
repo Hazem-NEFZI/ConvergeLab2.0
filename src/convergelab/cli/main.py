@@ -62,12 +62,16 @@ def _card_text(dec) -> str:
            f"  what changes : {r.get('action_description')}",
            f"  why ranked   : {r.get('why_ranked')}"]
     sup = r.get("supporting_experiments") or {}
-    out.append(f"  support      : {sup.get('count', 0)} comparable experiments"
-               + (f", {sup.get('verified')} verified" if "verified" in sup else "")
-               + (f" ({sup.get('note')})" if sup.get("note") else ""))
+    if sup.get("count") is None and sup.get("note"):
+        out.append(f"  support      : {sup['note']}")
+    else:
+        out.append(f"  support      : {sup.get('count', 0)} comparable experiments"
+                   + (f", {sup.get('verified')} verified" if "verified" in sup else "")
+                   + (f" ({sup.get('note')})" if sup.get("note") else ""))
     if r.get("abstained"):
         out.append(f"  NOTE         : policy C abstained ({r.get('abstain_reason')}); fixed-sequence fallback")
-    out.append(f"  expected cost: {r.get('estimated_cost_s') if r.get('estimated_cost_s') is not None else 'unknown'}"
+    ec = r.get("estimated_cost_s")
+    out.append(f"  expected cost: {f'{ec:.1f} CPU-s' if isinstance(ec, (int, float)) else 'unknown'}"
                f" ({r.get('cost_basis')})")
     out.append("  limitations  :")
     out += [f"    - {x}" for x in r.get("known_limitations", [])]
@@ -80,9 +84,18 @@ def _card_text(dec) -> str:
     return "\n".join(out)
 
 
-def _make_policy(name: str, history_db: Optional[str], budget):
+def _make_policy(name: str, history_db: Optional[str], budget, d_features: Optional[dict] = None,
+                 models: Optional[str] = None):
     from ..policies import FixedSequencePolicy, HistoryConfig, HistoryPolicy, RulePolicy
     n = name.upper()
+    if n == "D":
+        from ..policies.learned import LearnedPolicy
+        from ..predict.service import Bundle
+        b = Bundle(models)
+        if b.get("action_success") is None or not b.policy_doc:
+            raise SystemExit(f"policy D needs action_success.json and policy_d.json in {b.directory}")
+        return LearnedPolicy.from_doc(b.policy_doc, b.get("action_success"), d_features if d_features is not None
+                                      else {})
     if n == "A":
         return FixedSequencePolicy()
     if n == "B":
@@ -97,7 +110,7 @@ def _make_policy(name: str, history_db: Optional[str], budget):
                                                  budget.per_attempt_timeout_s)
         pol.freeze()
         return pol
-    raise SystemExit(f"unknown policy {name!r} (A, B or C)")
+    raise SystemExit(f"unknown policy {name!r} (A, B, C or D)")
 
 
 def _supported(deck: Optional[str]) -> tuple:
@@ -183,7 +196,14 @@ def cmd_recommend(a) -> int:
               file=sys.stderr)
         from ..actions import NUMERICAL_ACTIONS
         supported = NUMERICAL_ACTIONS
-    pol = _make_policy(a.policy, a.history, budget)
+    feats = None
+    if a.policy.upper() == "D":
+        if not a.deck:
+            raise SystemExit("policy D needs --deck (its scores use features of the input deck)")
+        from ..predict.service import case_inputs
+        feats = {"query": case_inputs(sig, open(a.deck, encoding="latin-1").read(),
+                                      os.path.dirname(os.path.abspath(a.deck)))}
+    pol = _make_policy(a.policy, a.history, budget, feats, getattr(a, "models", None))
     state = CaseState("query", a.family or "unknown", sig.solver, sig.residual_definition, supported, [base],
                       Ledger(budget))
     dec = pol.decide(state)
@@ -215,9 +235,16 @@ def cmd_recover(a) -> int:
     from ..orchestrator import CaseInfo, LiveExecutor, execute_attempt, run_recovery
     from ..adapters.calculix.parsers import RESIDUAL_DEFINITION
     budget = _budget(a.budget)
-    pol = _make_policy(a.policy, a.history, budget)
+    d_feats: dict = {}
+    pol = _make_policy(a.policy, a.history, budget, d_feats, getattr(a, "models", None))
     ad = CalculiXAdapter()
     cid = a.case_id or os.path.splitext(os.path.basename(a.deck))[0]
+
+    def fill_d_features(sig):
+        if a.policy.upper() == "D" and sig is not None:
+            from ..predict.service import case_inputs
+            d_feats[cid] = case_inputs(sig, open(a.deck, encoding="latin-1").read(),
+                                       os.path.dirname(os.path.abspath(a.deck)))
     case = CaseInfo(cid, a.family or "unknown", cid, "calculix", RESIDUAL_DEFINITION, _supported(a.deck))
     if not a.execute:
         print("DRY RUN (default): nothing is executed. Add --execute to run the baseline (if needed) and the "
@@ -229,6 +256,7 @@ def cmd_recover(a) -> int:
             from ..policies.base import CaseState
             base = AttemptOutcome("dry:baseline", cid, "baseline", "full_rerun", a.baseline_run, False, False,
                                   log.return_code, log.wall_time_s, log.cpu_time_s, None, sig, None)
+            fill_d_features(sig)
             dec = pol.decide(CaseState(cid, case.family, "calculix", RESIDUAL_DEFINITION, case.supported_actions,
                                        [base], Ledger(budget)))
             print(_card_text(dec))
@@ -253,6 +281,7 @@ def cmd_recover(a) -> int:
                                budget.per_attempt_timeout_s, case.family, "PTOP" if ctx.get("benchmark") else None,
                                ctx)
         print(f"baseline: converged={base.solver_converged} verification={base.verification.state.value}")
+    fill_d_features(base.signature)
     ex = LiveExecutor(ad, a.deck, a.runs, case, reaction_set="PTOP" if ctx.get("benchmark") else None,
                       verification_context=ctx)
     res = run_recovery(case, base, pol, budget, ex)
@@ -318,6 +347,188 @@ def cmd_stage1(a) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------- 2.0: predictions
+def _bar(p: float, width: int = 20) -> str:
+    n = max(0, min(width, int(round(p * width))))
+    return "#" * n + "." * (width - n)
+
+
+def _drivers_text(expl, indent="      ") -> List[str]:
+    from ..predict.service import describe_feature
+    out = []
+    for e in expl or []:
+        v = e.get("value")
+        vs = f"{v:.4g}" if isinstance(v, (int, float)) else ("missing" if v is None else str(v))
+        sign = "raises" if e["contribution"] > 0 else "lowers"
+        out.append(f"{indent}{sign} the score {abs(e['contribution']):.2f}: {describe_feature(e['feature'])} = {vs}")
+    return out
+
+
+def cmd_check(a) -> int:
+    from ..predict.service import Bundle, preflight
+    rep = preflight(a.deck, bundle=Bundle(a.models))
+    if a.json:
+        _print_json(rep)
+        return 0
+    v = rep["verdict"]
+    print(f"PRE-FLIGHT CHECK: {rep['deck']}  ->  {v['level'].upper()}: {v['text']}")
+    if not rep["rules"]:
+        print("  no rule fired")
+    for r in rep["rules"]:
+        print(f"  [{r['level']:7s}] {r['title']}" + (f" (step {r['step']})" if r.get("step") else ""))
+        print(f"            {r['evidence']}")
+        print(f"            why: {r['why']}")
+        if r.get("suggested_action"):
+            print(f"            numerical remedy (dry run): convergelab preview {a.deck} --action {r['suggested_action']}")
+    for st in rep["steps"]:
+        risk = st.get("risk")
+        if not risk:
+            continue
+        print(f"\n  step {st['step']}: learned risk of non-convergence {risk['score']:.2f}  [{_bar(risk['score'])}]")
+        print("    (calibrated model score from the training runs, not a guarantee; " + risk["reliability"] + ")")
+        for line in _drivers_text(risk["explanation"]):
+            print(line)
+        for o in risk["out_of_training_range"][:6]:
+            print(f"      outside the training range: {o['feature']} = {o['value']:.4g} "
+                  f"(training {o['training_min']:.4g} .. {o['training_max']:.4g})")
+        if len(risk["out_of_training_range"]) > 6:
+            print(f"      ... and {len(risk['out_of_training_range']) - 6} more inputs outside the training range")
+    for w in rep["warnings"]:
+        print(f"  note: {w}")
+    return 1 if v["level"] == "error" and a.strict else 0
+
+
+def cmd_diagnose(a) -> int:
+    from ..predict.service import Bundle, diagnose
+    d = diagnose(a.run, a.job, a.deck, Bundle(a.models), _budget(a.budget))
+    if a.json:
+        _print_json(d)
+        return 0
+    print(f"RUN {d['run_dir']} (job {d['job']}): {'converged' if d['converged'] else 'did not converge'}")
+    print(f"  category: {d['category']}  (log evidence, not proof of a physical cause)")
+    for e in d["category_evidence"]:
+        print(f"    - {e}")
+    if d.get("terminal_message"):
+        print(f"  terminal message: {d['terminal_message']}")
+    print(f"  {d['increments_converged']} converged increments, {d['increment_attempts']} attempts, "
+          f"{d['newton_iterations']} Newton iterations")
+    tl = d["timeline"]
+    if tl.get("points"):
+        fa = tl.get("first_alarm_at_iterations")
+        print(f"  early warning replay: " + ", ".join(f"{p['iterations']}:{p['score']:.2f}" for p in tl["points"]) +
+              (f"  -> alarm (>= {tl['threshold']:.2f}) at iteration {fa} of {tl['iterations']}" if fa else
+               "  -> no alarm"))
+    if d.get("note"):
+        print(f"  note: {d['note']}")
+    if d.get("recoverability"):
+        r = d["recoverability"]
+        print(f"\n  recoverability score {r['score']:.2f} [{_bar(r['score'])}]  ({r['reliability']})")
+        for line in _drivers_text(r["explanation"][:4]):
+            print(line)
+    if d.get("action_scores"):
+        print("\n  learned success score per numerical action (policy D ranking):")
+        for r in d["action_scores"]:
+            c = r["median_cost_s"]
+            cost = f"median training cost {c:.1f} CPU-s" if c is not None else "no cost estimate"
+            print(f"    {r['score']:.2f} [{_bar(r['score'], 10)}] {r['action']:27s} "
+                  f"{'' if r['supported'] else '(not applicable to this deck) '}{cost}")
+    if d.get("decisions"):
+        print("\n  what each policy would try first:")
+        for k, v in d["decisions"].items():
+            print(f"    {k} ({v['policy']}): {v['kind']} {v['action_id'] or ''}")
+            if v.get("why"):
+                print("       " + textwrap.shorten(v["why"], 160))
+        if a.deck or d.get("deck"):
+            print(f"\n  preview a change: convergelab preview {d.get('deck')} --action <action>")
+    return 0
+
+
+def cmd_watch(a) -> int:
+    import time
+    from ..predict.service import Bundle, early_warning_timeline
+    b = Bundle(a.models)
+    if b.get("early_warning") is None:
+        raise SystemExit(f"no early_warning model in {b.directory}")
+    if a.stop_above is not None and a.pid is None:
+        raise SystemExit("--stop-above needs --pid (the solver process to stop); without it watch only reports")
+    seen = 0
+    t0 = time.time()
+    print(f"watching {a.run} (Ctrl-C to quit). Advisory only" +
+          (f"; will send SIGTERM to pid {a.pid} when the score reaches {a.stop_above}" if a.stop_above else "") + ".")
+    while True:
+        tl = early_warning_timeline(a.run, a.job, b)
+        for p in tl.get("points", [])[seen:]:
+            flag = "ALARM" if p["alarm"] else "ok   "
+            oor = "  (outside training range)" if p["outside_training_range"] else ""
+            print(f"  iteration {p['iterations']:>6}: score {p['score']:.2f} [{_bar(p['score'])}] {flag} "
+                  f"progress {p['progress']:.0%} cut-backs {int(p['cutbacks'])}{oor}", flush=True)
+            if a.stop_above is not None and p["score"] >= a.stop_above:
+                import signal
+                os.kill(a.pid, signal.SIGTERM)
+                print(f"  score {p['score']:.2f} >= {a.stop_above}: SIGTERM sent to pid {a.pid}")
+                return 0
+        seen = len(tl.get("points", []))
+        done = os.path.exists(os.path.join(a.run, "manifest.json"))
+        if a.once or done or (a.timeout and time.time() - t0 > a.timeout):
+            if done:
+                print("  run finished (manifest.json written)")
+            return 0
+        time.sleep(a.interval)
+
+
+def cmd_models(a) -> int:
+    from ..predict.service import Bundle, model_cards
+    b = Bundle(a.models)
+    cards = model_cards(b)
+    if a.json:
+        _print_json({"directory": b.directory, "frozen": bool(b.frozen), "models": cards, "policy_d": b.policy_doc})
+        return 0
+    print(f"models in {b.directory}" + (" (shipped, frozen)" if b.shipped and b.frozen else ""))
+    for c in cards:
+        if c["baseline"] and not a.all:
+            continue
+        cv = c.get("cv") or {}
+        auc = cv.get("auc")
+        print(f"  {c['name']:18s} {c['label']}")
+        print(f"     {c['selected'] or c['kind']}; trained on {c['n_training_rows']} rows from "
+              f"{c['n_training_groups']} groups ({', '.join(c['trained_on'] or [])}); grouped-CV "
+              f"Brier {cv.get('brier', float('nan')):.3f}, AUC {auc if auc is None else round(auc, 3)}; "
+              f"sha256 {c['sha256_16']}")
+    if b.policy_doc:
+        print(f"  policy D: beta={b.policy_doc['beta']:g}, p_stop={b.policy_doc['p_stop']:g}")
+    print("Model cards: docs/model_cards.md. Held-out results: results/exp3/holdout_report.md")
+    return 0
+
+
+def cmd_dataset(a) -> int:
+    from ..predict.dataset import build
+    man = build(a.db, a.out, a.name, a.per_attempt_limit)
+    print(f"dataset {a.name}: {man['rows']} written to {a.out}")
+    return 0
+
+
+def cmd_train(a) -> int:
+    from ..predict.train import train_all
+    if os.path.abspath(a.out) == os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(__file__)), "models")):
+        raise SystemExit("refusing to overwrite the shipped, frozen models; choose another --out directory")
+    train_all(a.datasets, a.out)
+    print(f"use them with --models {a.out} (or set CONVERGELAB_MODELS={a.out})")
+    return 0
+
+
+def cmd_holdout(a) -> int:
+    from ..experiments.evaluate3 import run_holdout
+    run_holdout(a.test, a.train, a.out)
+    print(open(os.path.join(a.out, "holdout_report.md")).read())
+    return 0
+
+
+def cmd_app(a) -> int:
+    from ..app.server import serve
+    return serve(port=a.port, open_browser=not a.no_browser, models=a.models, runs=a.runs,
+                 allow_execute=not a.no_execute)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="convergelab", description="Failure-signature-guided recovery workflow for "
                                 "nonlinear FE runs (experimental). Local only.")
@@ -348,7 +559,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("recommend", help="recommendation card for a failed run (no execution)")
     run_args(s)
     s.add_argument("--deck", help="the input deck (to know which actions are supported)")
-    s.add_argument("--policy", default="B", help="A (fixed), B (rules, default), C (history; needs --history)")
+    s.add_argument("--policy", default="B", help="A (fixed), B (rules, default), C (history; needs --history), "
+                                                 "D (learned; needs --deck)")
+    s.add_argument("--models", help="model directory for policy D (default: shipped models)")
     s.add_argument("--history", help="database with an executed action matrix (for policy C)")
     s.add_argument("--budget", help="budget YAML (default: data/budget_default.yaml)")
     s.add_argument("--json", action="store_true")
@@ -361,7 +574,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("recover", help="recovery loop for a CalculiX deck (dry run unless --execute)")
     s.add_argument("deck")
-    s.add_argument("--policy", default="B")
+    s.add_argument("--policy", default="B", help="A, B (default), C (needs --history) or D (learned)")
+    s.add_argument("--models", help="model directory for policy D (default: shipped models)")
     s.add_argument("--history")
     s.add_argument("--budget")
     s.add_argument("--baseline-run", help="run directory of the failed as-submitted run (else it is run first)")
@@ -378,7 +592,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--workers", type=int, default=max(1, os.cpu_count() or 1))
     s.add_argument("--smoke", action="store_true", help="4-case smoke version (a few minutes)")
     s.add_argument("--case-set", choices=("exp1", "exp2", "exp3"), default="exp1",
-                   help="exp1: 168-case benchmark; exp2: as-submitted numerics experiment (docs/experiment2_protocol.md)")
+                   help="exp1: 168-case benchmark; exp2: as-submitted numerics experiment (docs/experiment2_protocol.md); "
+                        "exp3: held-out test set (docs/experiment3_protocol.md)")
     s.add_argument("--stages", default="generate,baseline,matrix,reference,verify")
     s.set_defaults(func=cmd_benchmark)
 
@@ -407,6 +622,71 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--table", default="attempts")
     s.add_argument("--out", required=True)
     s.set_defaults(func=cmd_export)
+
+    # ------------------------------------------------------------ 2.0
+    def models_arg(s):
+        s.add_argument("--models", help="model directory (default: the shipped models, or $CONVERGELAB_MODELS)")
+
+    s = sub.add_parser("check", help="pre-flight check of an input deck: rules + learned risk (no run)")
+    s.add_argument("deck")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--strict", action="store_true", help="exit code 1 when an error rule fires (for CI scripts)")
+    models_arg(s)
+    s.set_defaults(func=cmd_check)
+
+    s = sub.add_parser("diagnose", help="diagnose a finished or failed run: category, recoverability, action "
+                                        "scores, policy proposals, early-warning replay")
+    s.add_argument("run", help="CalculiX run directory")
+    s.add_argument("--job", default=None, help="job name (default: detected from the *.sta file)")
+    s.add_argument("--deck", help="the as-submitted input deck (default: <run>/<job>.inp)")
+    s.add_argument("--budget")
+    s.add_argument("--json", action="store_true")
+    models_arg(s)
+    s.set_defaults(func=cmd_diagnose)
+
+    s = sub.add_parser("watch", help="early warning for a running CalculiX job (advisory)")
+    s.add_argument("run", help="the job's working directory")
+    s.add_argument("--job", default=None)
+    s.add_argument("--interval", type=float, default=5.0, help="seconds between checks")
+    s.add_argument("--once", action="store_true", help="report the current state and exit")
+    s.add_argument("--timeout", type=float, default=None, help="stop watching after this many seconds")
+    s.add_argument("--stop-above", type=float, default=None,
+                   help="send SIGTERM to --pid when the score reaches this value (only if you ask for it)")
+    s.add_argument("--pid", type=int, default=None, help="process id of the solver (needed for --stop-above)")
+    models_arg(s)
+    s.set_defaults(func=cmd_watch)
+
+    s = sub.add_parser("models", help="list the predictive models and their cross-validated quality")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--all", action="store_true", help="also list the baseline models")
+    models_arg(s)
+    s.set_defaults(func=cmd_models)
+
+    s = sub.add_parser("dataset", help="build training tables (CSV) from an experiment database")
+    s.add_argument("--db", required=True)
+    s.add_argument("--out", required=True)
+    s.add_argument("--name", required=True, help="dataset label (e.g. myruns)")
+    s.add_argument("--per-attempt-limit", type=float, default=120.0, help="CPU-s limit for a successful action")
+    s.set_defaults(func=cmd_dataset)
+
+    s = sub.add_parser("train", help="train your own models from dataset directories (needs scikit-learn)")
+    s.add_argument("--datasets", nargs="+", required=True)
+    s.add_argument("--out", required=True)
+    s.set_defaults(func=cmd_train)
+
+    s = sub.add_parser("holdout", help="experiment 3: evaluate the frozen models on the held-out test set")
+    s.add_argument("--test", default="datasets/exp3")
+    s.add_argument("--train", nargs="+", default=["datasets/exp1", "datasets/exp2"])
+    s.add_argument("--out", default="results/exp3")
+    s.set_defaults(func=cmd_holdout)
+
+    s = sub.add_parser("app", help="local web app (127.0.0.1 only, opens your browser)")
+    s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--no-browser", action="store_true")
+    s.add_argument("--no-execute", action="store_true", help="disable solver execution from the app")
+    s.add_argument("--runs", default="convergelab_runs", help="parent directory for runs started from the app")
+    models_arg(s)
+    s.set_defaults(func=cmd_app)
 
     s = sub.add_parser("stage1", help="stage-1 solver verification (official example, analytic, Roark)")
     s.add_argument("--work", default="work/stage1")

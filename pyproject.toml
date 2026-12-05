@@ -23,7 +23,7 @@ convergelab = "convergelab.cli.main:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-convergelab = ["database/schema.sql", "data/*.yaml", "data/*.json", "models/*.json"]
+convergelab = ["database/schema.sql", "data/*.yaml", "data/*.json", "models/*.json", "app/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
