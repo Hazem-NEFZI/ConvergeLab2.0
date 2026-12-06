@@ -593,6 +593,611 @@
     "exp1",
     "exp2"
    ]
+  },
+  {
+   "early_warning_operating_point": {
+    "cutback_rule": {
+     "converging_runs": 103,
+     "failing_flagged_fraction": 0.29380053908355797,
+     "failing_runs": 371,
+     "failing_runs_flagged": 109,
+     "false_alarm_fraction": 0.0,
+     "false_alarms": 0,
+     "iterations_saved_fraction": 0.08521346639061055,
+     "threshold": 5.000000000000001,
+     "threshold_cutbacks": 5.000000000000001
+    },
+    "model": {
+     "converging_runs": 103,
+     "failing_flagged_fraction": 0.6792452830188679,
+     "failing_flagged_fraction_ci95": [
+      0.5337078651685393,
+      0.7988826815642458
+     ],
+     "failing_runs": 371,
+     "failing_runs_flagged": 252,
+     "false_alarm_fraction": 0.02912621359223301,
+     "false_alarm_fraction_ci95": [
+      0.0,
+      0.05434782608695652
+     ],
+     "false_alarms": 3,
+     "iterations_saved_fraction": 0.601873364800181,
+     "iterations_saved_fraction_ci95": [
+      0.33798457327693454,
+      0.7645356211339703
+     ],
+     "threshold": 0.900349190163435
+    },
+    "paired_model_minus_cutback_rule": {
+     "failing_flagged_fraction": {
+      "ci95": [
+       0.2078651685393258,
+       0.5853174603174602
+      ],
+      "point": 0.3854447439353099
+     },
+     "false_alarm_fraction": {
+      "ci95": [
+       0.0,
+       0.05434782608695652
+      ],
+      "point": 0.02912621359223301
+     },
+     "iterations_saved_fraction": {
+      "ci95": [
+       0.24680532011996348,
+       0.6932352606141479
+      ],
+      "point": 0.5166598984095705
+     }
+    }
+   },
+   "freeze_check": "identical",
+   "id": "exp4",
+   "model_hashes": {
+    "action_success.json": "8ca09d288016d43f19b55758ea0f5de8d544bbe104840808cd28a54d6c10e347",
+    "baseline_action_prior.json": "d73ac264f83ce1c59cf506ee8a505fdbfe0de636f185ba763f05877a9dff38e4",
+    "baseline_preflight_prevalence.json": "77747bc297ff6842cfcf7603cf95401b7fed5b0bd3bf320566690b239b9987fb",
+    "baseline_preflight_rule_count.json": "4422c3bdce6ff406306ab1ee46d113a01842fcbc848f8da61d3fb838152b5581",
+    "baseline_preflight_settings_only.json": "9365c419a4f99da58cb72b34baec90c92edf47905bfc1d8b08d30c5a6dd299eb",
+    "baseline_recoverability_category.json": "aaf5387abd33dcc4af5c02daf3b33d60696cbbc0b5ea39b5cd585b5524037915",
+    "baseline_recoverability_prevalence.json": "4e331ed58f811d39a126cb7cec4315538a493c3e8e1d110d631b0149ab6f0623",
+    "baseline_watch_cutbacks.json": "824537a2d29723a5f42804e80af853c1e58cbfc4aef977f4b7e5c92879df18b1",
+    "baseline_watch_prevalence.json": "f5bc13422290252e92b4f77164ecf0090fc22a309bfd0506f62cf50f091a2d7f",
+    "early_warning.json": "d30929ef4948208eea1f80973779d1ed80351716551009bc2433efef7f81672a",
+    "policy_d.json": "91d8ecddfc89ce48b528120aa4b176ff074bb93c708d4e21eb4448c63531b3f7",
+    "preflight_risk.json": "df04ed0e592ad0e7337bb988f42b84c62d9bef80e09f412f33155c1822fca521",
+    "recoverability.json": "87c12a7a363a5953c38d292d8ef15b9f9f606976a6ba2717192caa2677b4d555",
+    "training_report.json": "810f34c439039e83693ca5a08395dcc6e8094eddea73bc05639e6fa5b038bd8d"
+   },
+   "models": {
+    "action_success": {
+     "auc": 0.9672907737423867,
+     "baselines": {
+      "baseline_action_prior": {
+       "auc": 0.665237987818633,
+       "brier": 0.0821323404702009,
+       "ece": 0.10845097843408587,
+       "log_loss": 0.29359313223656186,
+       "n": 367,
+       "prevalence": 0.07084468664850137
+      }
+     },
+     "brier": 0.04102553827021824,
+     "ece": 0.060736732693192345,
+     "log_loss": 0.15107299276579,
+     "n": 367,
+     "n_groups": 7,
+     "paired": {
+      "baseline_action_prior": {
+       "auc": {
+        "ci95": [
+         0.27053140096618356,
+         0.3802228412256268
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 1798,
+        "point": 0.30205278592375373
+       },
+       "brier": {
+        "ci95": [
+         -0.07626611645351361,
+         -0.01435455244437342
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": -0.04110680219998267
+       }
+      }
+     },
+     "prevalence": 0.07084468664850137,
+     "rows_outside_training_range": 86,
+     "verdict": {
+      "level": "better",
+      "text": "better than every baseline (Brier score, 95 % interval excludes zero)"
+     }
+    },
+    "early_warning": {
+     "auc": 0.89763397328069,
+     "baselines": {
+      "baseline_watch_cutbacks": {
+       "auc": 0.5736548129968237,
+       "brier": 0.197477689202378,
+       "ece": 0.17716218650440055,
+       "log_loss": 0.5796905308756235,
+       "n": 2155,
+       "prevalence": 0.7827004219409283
+      },
+      "baseline_watch_prevalence": {
+       "auc": 0.5,
+       "brier": 0.1991609259985266,
+       "ece": 0.17052992278220702,
+       "log_loss": 0.5899297531878475,
+       "n": 2155,
+       "prevalence": 0.7827004219409283
+      }
+     },
+     "brier": 0.11121071793998025,
+     "ece": 0.10647289056302625,
+     "log_loss": 0.3624402197352795,
+     "n": 2155,
+     "n_groups": 10,
+     "paired": {
+      "baseline_watch_cutbacks": {
+       "auc": {
+        "ci95": [
+         0.2521437878738566,
+         0.39786391034275115
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": 0.3239791602838662
+       },
+       "brier": {
+        "ci95": [
+         -0.12717208870842175,
+         -0.05070180217686743
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": -0.08626697126239774
+       }
+      },
+      "baseline_watch_prevalence": {
+       "auc": {
+        "ci95": [
+         0.33059460353430115,
+         0.44259684192993853
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": 0.39763397328068995
+       },
+       "brier": {
+        "ci95": [
+         -0.1291686390733754,
+         -0.054430316290782044
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": -0.08795020805854636
+       }
+      }
+     },
+     "prevalence": 0.7827004219409283,
+     "rows_outside_training_range": 1,
+     "verdict": {
+      "level": "better",
+      "text": "better than every baseline (Brier score, 95 % interval excludes zero)"
+     }
+    },
+    "preflight_risk": {
+     "auc": 0.9298540965207632,
+     "baselines": {
+      "baseline_preflight_prevalence": {
+       "auc": 0.5,
+       "brier": 0.2703549241007153,
+       "ece": 0.1511784511784512,
+       "log_loss": 0.7388049914668884,
+       "n": 120,
+       "prevalence": 0.45
+      },
+      "baseline_preflight_rule_count": {
+       "auc": 0.5252525252525253,
+       "brier": 0.27155737297502186,
+       "ece": 0.15611510843426674,
+       "log_loss": 0.7430524228302612,
+       "n": 120,
+       "prevalence": 0.45
+      },
+      "baseline_preflight_settings_only": {
+       "auc": 0.5892255892255892,
+       "brier": 0.26253122936635553,
+       "ece": 0.1555219958026435,
+       "log_loss": 0.7202116318268832,
+       "n": 120,
+       "prevalence": 0.45
+      }
+     },
+     "brier": 0.11097062553968312,
+     "ece": 0.06673776336118768,
+     "log_loss": 0.35408361601150246,
+     "n": 120,
+     "n_groups": 10,
+     "paired": {
+      "baseline_preflight_prevalence": {
+       "auc": {
+        "ci95": [
+         0.3053045759253862,
+         0.4989550679205852
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": 0.42985409652076323
+       },
+       "brier": {
+        "ci95": [
+         -0.25535768930218217,
+         -0.041410659863589966
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": -0.1593842985610322
+       }
+      },
+      "baseline_preflight_rule_count": {
+       "auc": {
+        "ci95": [
+         0.2752447552447552,
+         0.5128125
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": 0.4046015712682379
+       },
+       "brier": {
+        "ci95": [
+         -0.25892015993109585,
+         -0.04078283161861722
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": -0.16058674743533874
+       }
+      },
+      "baseline_preflight_settings_only": {
+       "auc": {
+        "ci95": [
+         0.1952039444195428,
+         0.43765238592824796
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": 0.340628507295174
+       },
+       "brier": {
+        "ci95": [
+         -0.23997160411537577,
+         -0.0365122449057142
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 2000,
+        "point": -0.1515606038266724
+       }
+      }
+     },
+     "prevalence": 0.45,
+     "rows_outside_training_range": 24,
+     "verdict": {
+      "level": "better",
+      "text": "better than every baseline (Brier score, 95 % interval excludes zero)"
+     }
+    },
+    "recoverability": {
+     "auc": 0.7320261437908496,
+     "baselines": {
+      "baseline_recoverability_category": {
+       "auc": 0.5294117647058824,
+       "brier": 0.12421091906467022,
+       "ece": 0.16511844126445138,
+       "log_loss": 0.41387472623576177,
+       "n": 57,
+       "prevalence": 0.10526315789473684
+      },
+      "baseline_recoverability_prevalence": {
+       "auc": 0.5,
+       "brier": 0.12475239454135462,
+       "ece": 0.17484155414714797,
+       "log_loss": 0.42801185443523165,
+       "n": 57,
+       "prevalence": 0.10526315789473684
+      }
+     },
+     "brier": 0.16511183099970458,
+     "ece": 0.2002864643920814,
+     "log_loss": 0.46361767055230974,
+     "n": 57,
+     "n_groups": 7,
+     "paired": {
+      "baseline_recoverability_category": {
+       "auc": {
+        "ci95": [
+         0.008771929824561375,
+         0.5666666666666667
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 1798,
+        "point": 0.20261437908496727
+       },
+       "brier": {
+        "ci95": [
+         -0.05396864153935911,
+         0.14302923490364777
+        ],
+        "claim": "no difference shown",
+        "n_valid_resamples": 2000,
+        "point": 0.04090091193503437
+       }
+      },
+      "baseline_recoverability_prevalence": {
+       "auc": {
+        "ci95": [
+         0.023809523809523836,
+         0.5
+        ],
+        "claim": "model better",
+        "n_valid_resamples": 1798,
+        "point": 0.23202614379084963
+       },
+       "brier": {
+        "ci95": [
+         -0.06342814179128542,
+         0.15471552516426704
+        ],
+        "claim": "no difference shown",
+        "n_valid_resamples": 2000,
+        "point": 0.04035943645834997
+       }
+      }
+     },
+     "prevalence": 0.10526315789473684,
+     "rows_outside_training_range": 14,
+     "verdict": {
+      "level": "not_shown",
+      "text": "not shown better than the recovery rate per failure category and the constant training recovery rate; its point estimate is worse than the recovery rate per failure category and the constant training recovery rate"
+     }
+    }
+   },
+   "models_version": "2.1",
+   "n_cases": 120,
+   "policies": {
+    "d_parameters": {
+     "beta": 1.0,
+     "p_stop": 0.03
+    },
+    "n_recovery_cases": 57,
+    "paired": {
+     "B_rules_minus_A_fixed_sequence": {
+      "cost_claim": "no difference shown",
+      "total_cost_diff_s": [
+       -156.39185553699997,
+       -477.710508168,
+       21.492423641999892
+      ],
+      "verified_claim": "no difference shown",
+      "verified_count_diff": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "C_history_knn_minus_A_fixed_sequence": {
+      "cost_claim": "no difference shown",
+      "total_cost_diff_s": [
+       -38.52111684199997,
+       -108.16552813899995,
+       0.2939412460000417
+      ],
+      "verified_claim": "no difference shown",
+      "verified_count_diff": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "D_learned_minus_A_fixed_sequence": {
+      "cost_claim": "first cheaper",
+      "total_cost_diff_s": [
+       -355.74332450900016,
+       -842.7009500870004,
+       -46.80687817200006
+      ],
+      "verified_claim": "no difference shown",
+      "verified_count_diff": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "D_learned_minus_B_rules": {
+      "cost_claim": "first cheaper",
+      "total_cost_diff_s": [
+       -199.35146897200016,
+       -386.333145165,
+       -34.86439572900013
+      ],
+      "verified_claim": "no difference shown",
+      "verified_count_diff": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "D_learned_minus_C_history_knn": {
+      "cost_claim": "no difference shown",
+      "total_cost_diff_s": [
+       -317.2222076670002,
+       -811.0950829010001,
+       30.701468184999797
+      ],
+      "verified_claim": "no difference shown",
+      "verified_count_diff": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "summary": {
+     "A_fixed_sequence": {
+      "abstention_reasons": {},
+      "abstentions": 0,
+      "cases_first_converged_attempt_rejected": 3,
+      "converged_but_rejected_attempts": 12,
+      "converged_verification_incomplete": 0,
+      "cost_per_verified_recovery_s": 201.16723144116665,
+      "first_attempt_verified": 6,
+      "guarded_manual_review": 0,
+      "manual_review_flags": 0,
+      "mean_attempts": 3.6842105263157894,
+      "mean_cost_s": 21.175498046438594,
+      "median_time_to_verified_s": 1.0682100544999829,
+      "n_cases": 57,
+      "not_recovered": 51,
+      "stop_reasons": {
+       "maximum number of recovery attempts reached": 51,
+       "verified solution": 6
+      },
+      "total_cost_s": 1207.0033886469998,
+      "verified_fraction": 0.10526315789473684,
+      "verified_recoveries": 6,
+      "wasted_attempts": 204
+     },
+     "B_rules": {
+      "abstention_reasons": {},
+      "abstentions": 0,
+      "cases_first_converged_attempt_rejected": 3,
+      "converged_but_rejected_attempts": 9,
+      "converged_verification_incomplete": 0,
+      "cost_per_verified_recovery_s": 175.101922185,
+      "first_attempt_verified": 6,
+      "guarded_manual_review": 0,
+      "manual_review_flags": 6,
+      "mean_attempts": 3.543859649122807,
+      "mean_cost_s": 18.43178128263158,
+      "median_time_to_verified_s": 1.1147185255000207,
+      "n_cases": 57,
+      "not_recovered": 51,
+      "stop_reasons": {
+       "instability suspected and the conservative attempt did not help: manual review": 6,
+       "maximum number of recovery attempts reached": 45,
+       "verified solution": 6
+      },
+      "total_cost_s": 1050.61153311,
+      "verified_fraction": 0.10526315789473684,
+      "verified_recoveries": 6,
+      "wasted_attempts": 196
+     },
+     "C_history_knn": {
+      "abstention_reasons": {
+       "history thin (too few comparable neighbours)": 4,
+       "no action with sufficient support among neighbours": 152,
+       "out of distribution (nearest training case beyond the radius)": 25
+      },
+      "abstentions": 181,
+      "cases_first_converged_attempt_rejected": 3,
+      "converged_but_rejected_attempts": 12,
+      "converged_verification_incomplete": 0,
+      "cost_per_verified_recovery_s": 194.74704530083332,
+      "first_attempt_verified": 6,
+      "guarded_manual_review": 0,
+      "manual_review_flags": 0,
+      "mean_attempts": 3.6842105263157894,
+      "mean_cost_s": 20.49968897903509,
+      "median_time_to_verified_s": 1.1147185255000207,
+      "n_cases": 57,
+      "not_recovered": 51,
+      "stop_reasons": {
+       "maximum number of recovery attempts reached": 51,
+       "verified solution": 6
+      },
+      "total_cost_s": 1168.482271805,
+      "verified_fraction": 0.10526315789473684,
+      "verified_recoveries": 6,
+      "wasted_attempts": 204
+     },
+     "D_learned": {
+      "abstention_reasons": {},
+      "abstentions": 0,
+      "cases_first_converged_attempt_rejected": 3,
+      "converged_but_rejected_attempts": 9,
+      "converged_verification_incomplete": 0,
+      "cost_per_verified_recovery_s": 141.8766773563333,
+      "first_attempt_verified": 6,
+      "guarded_manual_review": 0,
+      "manual_review_flags": 16,
+      "mean_attempts": 2.56140350877193,
+      "mean_cost_s": 14.934387090140348,
+      "median_time_to_verified_s": 1.0682100544999829,
+      "n_cases": 57,
+      "not_recovered": 51,
+      "stop_reasons": {
+       "every remaining numerical action scores below 0.03 (best 0.006): numerical recovery unlikely, engineer review": 1,
+       "every remaining numerical action scores below 0.03 (best 0.007): numerical recovery unlikely, engineer review": 2,
+       "every remaining numerical action scores below 0.03 (best 0.008): numerical recovery unlikely, engineer review": 1,
+       "every remaining numerical action scores below 0.03 (best 0.009): numerical recovery unlikely, engineer review": 1,
+       "every remaining numerical action scores below 0.03 (best 0.010): numerical recovery unlikely, engineer review": 2,
+       "every remaining numerical action scores below 0.03 (best 0.011): numerical recovery unlikely, engineer review": 4,
+       "every remaining numerical action scores below 0.03 (best 0.012): numerical recovery unlikely, engineer review": 1,
+       "every remaining numerical action scores below 0.03 (best 0.017): numerical recovery unlikely, engineer review": 2,
+       "every remaining numerical action scores below 0.03 (best 0.020): numerical recovery unlikely, engineer review": 1,
+       "every remaining numerical action scores below 0.03 (best 0.022): numerical recovery unlikely, engineer review": 1,
+       "maximum number of recovery attempts reached": 35,
+       "verified solution": 6
+      },
+      "total_cost_s": 851.2600641379997,
+      "verified_fraction": 0.10526315789473684,
+      "verified_recoveries": 6,
+      "wasted_attempts": 140
+     },
+     "oracle_upper_bound": {
+      "abstention_reasons": {},
+      "abstentions": 0,
+      "cases_first_converged_attempt_rejected": 0,
+      "converged_but_rejected_attempts": 0,
+      "converged_verification_incomplete": 0,
+      "cost_per_verified_recovery_s": 1.3777906858333366,
+      "first_attempt_verified": 6,
+      "guarded_manual_review": 0,
+      "manual_review_flags": 0,
+      "mean_attempts": 0.10526315789473684,
+      "mean_cost_s": 0.14503059850877228,
+      "median_time_to_verified_s": 1.0007695799999998,
+      "n_cases": 57,
+      "not_recovered": 51,
+      "stop_reasons": {
+       "no verified action within the limits (oracle)": 51,
+       "verified solution": 6
+      },
+      "total_cost_s": 8.26674411500002,
+      "verified_fraction": 0.10526315789473684,
+      "verified_recoveries": 6,
+      "wasted_attempts": 0
+     },
+     "random_order_mean_of_20": {
+      "total_cost_s": 2235.5868739919497,
+      "verified_recoveries": 6
+     }
+    }
+   },
+   "protocol": "docs/experiment4_protocol.md",
+   "title": "Experiment 4",
+   "train_datasets": [
+    "exp1",
+    "exp2",
+    "exp3"
+   ]
   }
  ],
  "format": "convergelab-holdout-summary/1"

@@ -105,6 +105,11 @@ solver checks, each with its live output and the exact command it ran.
   <img src="docs/images/app-diagnose-light.png" width="900" alt="Local app, Diagnose run: a failed run classified as physical instability suspected, with its evidence, the chance of recovery and the next step of each policy.">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-lab-dark.png">
+  <img src="docs/images/app-lab-light.png" width="900" alt="Local app, Lab: a smoke benchmark started from the page has finished; the page shows the exact command, the outputs written, the suggested next steps and the live output.">
+</picture>
+
 ### How far the predictions can be trusted
 
 Each version of the models was frozen before its held-out test was run: the SHA-256 of
@@ -116,22 +121,31 @@ the 10 held-out base models) excludes zero against every baseline. The app and
 were tested.
 
 <!-- heldout:start -->
-| model | 2.0 models on experiment 3 (120 cases) |
-|---|---|
-| Pre-flight risk | AUC 0.835, Brier 0.176 vs 0.335: **better than every baseline** |
-| Early warning | AUC 0.892, Brier 0.158 vs 0.242: **better than every baseline** |
-| Action success | AUC 0.419, Brier 0.384 vs 0.103: **not shown better** (point estimate worse) |
-| Recoverability | AUC 0.675, Brier 0.382 vs 0.164: **not shown better** (point estimate worse) |
-| Policy D vs policy B | verified A/B/C/D/oracle 5/5/5/5/5 of 64; CPU-s B 972, D 1657: same verified recoveries, B cheaper |
+| model | 2.0 models on experiment 3 (120 cases) | 2.1 models on experiment 4 (120 cases) |
+|---|---|---|
+| Pre-flight risk | AUC 0.835, Brier 0.176 vs 0.335: **better than every baseline** | AUC 0.930, Brier 0.111 vs 0.263: **better than every baseline** |
+| Early warning | AUC 0.892, Brier 0.158 vs 0.242: **better than every baseline** | AUC 0.898, Brier 0.111 vs 0.197: **better than every baseline** |
+| Action success | AUC 0.419, Brier 0.384 vs 0.103: **not shown better** (point estimate worse) | AUC 0.967, Brier 0.041 vs 0.082: **better than every baseline** |
+| Recoverability | AUC 0.675, Brier 0.382 vs 0.164: **not shown better** (point estimate worse) | AUC 0.732, Brier 0.165 vs 0.124: **not shown better** (point estimate worse) |
+| Policy D vs policy B | verified A/B/C/D/oracle 5/5/5/5/5 of 64; CPU-s B 972, D 1657: same verified recoveries, B cheaper | verified A/B/C/D/oracle 6/6/6/6/6 of 57; CPU-s B 1051, D 851: same verified recoveries, D cheaper |
 
-The 2.1 models (trained on experiments 1-3, with the fix described in the
-[model cards](docs/model_cards.md)) are being tested on experiment 4.
+Plainly: three of the four 2.1 models generalize to the ten new base models of experiment 4
+and beat every baseline. The pre-flight and early-warning models passed, as their 2.0
+versions did on experiment 3 (at its frozen threshold the early warning flagged 68 % of the
+failing runs before they ended, with 3 false alarms in 103 converging runs). The action-success model, which
+failed on experiment 3, now passes, on thin evidence: 26 successful changes in 7 groups. The
+**recoverability model still fails**: it ranks cases better than its baselines but its
+probabilities are badly calibrated, and its Brier score is worse on the point estimate, so
+its "chance of recovery" should not be read as a probability. All policies recovered the
+same 6 of 57 cases, the most any ranking could; policy D needed the least CPU time
+(199 CPU-s less than policy B, 95 % interval 35 to 386).
 <!-- heldout:end -->
 
 Details: [model cards](docs/model_cards.md), [experiment 3](results/exp3/holdout_report.md)
 ([protocol](docs/experiment3_protocol.md), [notes](results/exp3/NOTES.md)),
-experiment 4 ([protocol](docs/experiment4_protocol.md); the held-out test of the 2.1 models is
-being run, and its results will be added here).
+[experiment 4](results/exp4/holdout_report.md) ([protocol](docs/experiment4_protocol.md),
+[notes](results/exp4/NOTES.md)). These are results on generated benchmark models of two
+families run with CalculiX 2.21, not on industrial models.
 
 ## The dashboard of experiments 1-2
 
@@ -589,8 +603,8 @@ The benchmark therefore uses full reruns only.
 
 ## Test status
 
-`python -m pytest -q`: **101 passed** (93 without the solver, 8 integration tests
-with the real `ccx` 2.21), on 2026-12-05 in this environment.
+`python -m pytest -q`: **167 passed** (156 without the solver, 11 integration tests
+with the real `ccx` 2.21), on 2026-12-06 in this environment.
 
 ## Repository layout
 
@@ -639,7 +653,7 @@ results/              generated results (JSON, CSV, Markdown, dashboard); result
 * [Local app](docs/app.md)
 * [Model cards](docs/model_cards.md): what each model predicts, its training data, development and held-out results
 * [Experiment 3 protocol](docs/experiment3_protocol.md) and [results](results/exp3/holdout_report.md) (held-out test of the 2.0 models; [notes](results/exp3/NOTES.md))
-* [Experiment 4 protocol](docs/experiment4_protocol.md) (held-out test of the 2.1 models; results pending)
+* [Experiment 4 protocol](docs/experiment4_protocol.md) and [results](results/exp4/holdout_report.md) (held-out test of the 2.1 models; [notes](results/exp4/NOTES.md))
 * [Rapport court (français)](docs/fr/rapport_court.md) and [explication de 90 secondes](docs/fr/explication_90s.md)
 
 ## What would be needed to test it on real industrial runs

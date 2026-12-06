@@ -154,8 +154,13 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <img src="images/app-diagnose-light.png" width="2560" height="1720" loading="lazy" alt="Local app, Diagnose run: a failed run classified as physical instability suspected, its chance of recovery, and the next step of each policy."></picture>
       <div><b>Diagnose run</b><span>Category with its evidence, chance of recovery, next step of each policy.</span></div></figure>
   </div>
+  <figure class="shot" style="margin-top:16px"><picture><source media="(prefers-color-scheme: dark)" srcset="images/app-lab-dark.png">
+    <img src="images/app-lab-light.png" width="2560" height="1720" loading="lazy" alt="Local app, Lab: a smoke benchmark started from the page has finished, with its command, outputs, next steps and live output."></picture>
+    <div><b>Lab</b><span>Every other workflow from the page: benchmarks, datasets, training, held-out evaluation, reports.</span></div></figure>
   <p class="note">All of it in one local app: <code>convergelab app</code>. It listens on 127.0.0.1 only, needs a per-session
-  token, loads nothing from the internet, and starts a solver only after you confirm.</p>
+  token, loads nothing from the internet, and starts a solver only after you confirm. Its <b>Lab</b> runs every other
+  workflow from the same page: benchmarks, training datasets, your own models, held-out evaluation, policy comparison,
+  reports and exports, each with its live output and the exact command it ran.</p>
 
   <h2 style="margin-top:48px">How far the predictions can be trusted</h2>
   <p class="sub">Each version of the models was frozen (SHA-256 of the model files and the scoring code, committed and pushed)
@@ -163,16 +168,26 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   is called better only when the 95 % interval of the paired Brier-score difference excludes zero against every baseline.</p>
   <!-- heldout:start -->
   <table class="ho">
-    <thead><tr><th>model</th><th>2.0 models on experiment 3 (120 cases)</th></tr></thead>
+    <thead><tr><th>model</th><th>2.0 models on experiment 3 (120 cases)</th><th>2.1 models on experiment 4 (120 cases)</th></tr></thead>
     <tbody>
-      <tr><td>Pre-flight risk</td><td><span class="lv better">better than every baseline</span><br><small>AUC 0.835 &middot; Brier 0.176 vs 0.335</small></td></tr>
-      <tr><td>Early warning</td><td><span class="lv better">better than every baseline</span><br><small>AUC 0.892 &middot; Brier 0.158 vs 0.242</small></td></tr>
-      <tr><td>Action success</td><td><span class="lv not_shown">not shown better</span> (point estimate worse)<br><small>AUC 0.419 &middot; Brier 0.384 vs 0.103</small></td></tr>
-      <tr><td>Recoverability</td><td><span class="lv not_shown">not shown better</span> (point estimate worse)<br><small>AUC 0.675 &middot; Brier 0.382 vs 0.164</small></td></tr>
-      <tr><td>Policy D (learned ranking) vs policy B (rules)</td><td>same verified recoveries; B cheaper<br><small>verified D 5, B 5, oracle 5 of 64 &middot; CPU-s D 1657, B 972</small></td></tr>
+      <tr><td>Pre-flight risk</td><td><span class="lv better">better than every baseline</span><br><small>AUC 0.835 &middot; Brier 0.176 vs 0.335</small></td><td><span class="lv better">better than every baseline</span><br><small>AUC 0.930 &middot; Brier 0.111 vs 0.263</small></td></tr>
+      <tr><td>Early warning</td><td><span class="lv better">better than every baseline</span><br><small>AUC 0.892 &middot; Brier 0.158 vs 0.242</small></td><td><span class="lv better">better than every baseline</span><br><small>AUC 0.898 &middot; Brier 0.111 vs 0.197</small></td></tr>
+      <tr><td>Action success</td><td><span class="lv not_shown">not shown better</span> (point estimate worse)<br><small>AUC 0.419 &middot; Brier 0.384 vs 0.103</small></td><td><span class="lv better">better than every baseline</span><br><small>AUC 0.967 &middot; Brier 0.041 vs 0.082</small></td></tr>
+      <tr><td>Recoverability</td><td><span class="lv not_shown">not shown better</span> (point estimate worse)<br><small>AUC 0.675 &middot; Brier 0.382 vs 0.164</small></td><td><span class="lv not_shown">not shown better</span> (point estimate worse)<br><small>AUC 0.732 &middot; Brier 0.165 vs 0.124</small></td></tr>
+      <tr><td>Policy D (learned ranking) vs policy B (rules)</td><td>same verified recoveries; B cheaper<br><small>verified D 5, B 5, oracle 5 of 64 &middot; CPU-s D 1657, B 972</small></td><td>same verified recoveries; D cheaper<br><small>verified D 6, B 6, oracle 6 of 57 &middot; CPU-s D 851, B 1051</small></td></tr>
     </tbody>
   </table>
   <!-- heldout:end -->
+  <p class="note">Plainly: three of the four 2.1 models generalize to the ten new base models of experiment 4. The
+  <b>recoverability model still fails</b>: it ranks cases better than its baselines, but its probabilities are badly
+  calibrated, so its chance of recovery is not a probability to rely on. All policies recovered the same 6 of 57 cases, the
+  most any ranking could; policy D needed the least CPU time. These are results on generated benchmark models run with
+  CalculiX 2.21, not on industrial models. Details:
+  <a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0/blob/main/docs/model_cards.md">model cards</a>,
+  <a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0/blob/main/results/exp4/holdout_report.md">experiment 4</a>
+  (<a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0/blob/main/results/exp4/NOTES.md">notes</a>),
+  <a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0/blob/main/results/exp3/holdout_report.md">experiment 3</a>
+  (<a href="https://github.com/Hazem-NEFZI/ConvergeLab2.0/blob/main/results/exp3/NOTES.md">notes</a>).</p>
 </div></section>
 
 <section id="dashboard"><div class="wrap">

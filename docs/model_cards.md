@@ -24,13 +24,19 @@ guarantee. Every score comes with:
 | Version | Trained on | Held-out test | Pre-flight risk | Early warning | Action success | Recoverability |
 |---|---|---|---|---|---|---|
 | 2.0 | experiments 1-2 | [experiment 3](../results/exp3/holdout_report.md) | better than every baseline | better than every baseline | not shown better (point estimate worse) | not shown better (point estimate worse) |
-| 2.1 | experiments 1-3 | experiment 4 ([protocol](experiment4_protocol.md)) | pending | pending | pending | pending |
+| 2.1 | experiments 1-3 | [experiment 4](../results/exp4/holdout_report.md) | better than every baseline | better than every baseline | better than every baseline | not shown better (point estimate worse) |
 
 "Better" means that the 95 % interval of the paired Brier-score difference (cluster
 bootstrap over the 10 held-out base models) excludes zero against every baseline. The
 held-out base models share no geometry, mesh or physics with the training data.
 
-Experiment 4 is being run. Its results will be added to this table when the run is complete.
+On experiment 4 ([notes](../results/exp4/NOTES.md)), three of the four 2.1 models beat
+every baseline: pre-flight risk (AUC 0.930, Brier 0.111 against 0.263 to 0.272), early
+warning (AUC 0.898, Brier 0.111 against 0.197 to 0.199) and action success (AUC 0.967, Brier
+0.041 against 0.082; only 26 successful changes in 7 groups). The recoverability model did
+not: it ranks cases better than its baselines (AUC 0.732), but it is badly calibrated (ECE
+0.200) and its Brier score is worse on the point estimate (0.165 against 0.124). Do not read
+its score as a probability.
 
 ### What changed between 2.0 and 2.1, and why
 
@@ -165,7 +171,10 @@ says so whenever scores are tied.
 | recovery rate per failure category | 0.458 | 0.231 | 0.669 |
 
 **Limitations:** only 190 cases. Its strongest inputs include the same group proxies as
-the pre-flight model (penalty, friction).
+the pre-flight model (penalty, friction). **Held-out result (experiment 4): not shown better
+than its baselines, and badly calibrated** (see above). Its ranking carried some
+information (AUC 0.732 against 0.529 for the best baseline), its probabilities did not. The
+test had only 6 recoverable cases out of 57.
 
 ## Policy D: learned ranking of the numerical changes
 
@@ -194,8 +203,11 @@ than half as much CPU time. The frozen policy keeps the objective fixed in the p
 
 On experiment 3, the 2.0 policy D recovered as many runs as A, B and C (5 of 64, the
 oracle maximum) but used more CPU time than policy B (95 % interval of the difference
-+12 to +1,648 CPU-s). Policy B, the rule-based policy, remains the reference policy in
-the app until a held-out test shows otherwise.
++12 to +1,648 CPU-s). On experiment 4, the 2.1 policy D recovered as many runs as A, B
+and C (6 of 57, the oracle maximum) and used the least CPU time: 851 CPU-s against 1,051
+for policy B (difference −199, 95 % interval −386 to −35). This saving rests on 6
+recoverable cases in one experiment. The app still preselects policy B, the rule-based
+policy; policy D is one click away and its held-out results are shown next to it.
 
 ## Retraining
 
@@ -215,5 +227,11 @@ neither, so they give no training rows (the command says so). Training on your o
 family therefore needs the same matrix for your own decks and your own acceptance checks.
 ConvergeLab has no command for that yet.
 
-A custom bundle is never matched to the shipped held-out results: the app and
-`convergelab models` show its held-out status as *pending*.
+Retraining is deterministic: `convergelab train` on the experiment 1-3 datasets
+reproduces the 13 shipped model and policy files byte for byte (only the training time in
+`training_report.json` differs).
+
+Held-out results are matched to model files by their SHA-256, not by folder. A bundle you
+trained on other data therefore shows its held-out status as *pending* in the app and in
+`convergelab models`, until you evaluate it (`convergelab holdout`, or *Held-out
+evaluation* in the app's Lab).

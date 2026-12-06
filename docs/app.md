@@ -47,6 +47,11 @@ Every score shows:
 Each tool of the Lab is one `convergelab` command. The page shows the exact command, so
 you can repeat it in a terminal or a script.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/app-lab-dark.png">
+  <img src="images/app-lab-light.png" width="900" alt="Lab: a finished smoke benchmark with its command, outputs, next steps and output.">
+</picture>
+
 | group | tool | command |
 |---|---|---|
 | Make data | Run a benchmark (starts the solver) | `convergelab benchmark` |
