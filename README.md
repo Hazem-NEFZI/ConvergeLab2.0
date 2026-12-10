@@ -4,7 +4,7 @@
 
 **An experimental toolkit to predict, diagnose and recover failed nonlinear finite-element runs.**
 
-Score the risk of a deck before running it and of a run while it iterates; read why a run
+Score the risk of a deck before running it and of a run while it iterates, read why a run
 failed from its own logs; try a purely numerical fix with the physics frozen; accept the
 result only if it passes verification. Every prediction comes with its held-out evidence.
 
